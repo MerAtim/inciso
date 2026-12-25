@@ -1,0 +1,106 @@
+[project]
+name = "inciso"
+version = "0.1.0"
+description = "API de Inciso: respuestas sobre la normativa de facturación electrónica argentina, con citas."
+requires-python = ">=3.15"
+dependencies = [
+    "fastapi>=0.141.1",
+    "psycopg[binary]>=3.3.5",
+    "pydantic-settings>=2.15.0",
+    "sqlalchemy[asyncio]>=2.0.52",
+    # Uvicorn con solo las piezas que se usan: el parser HTTP en C. El extra
+    # "standard" suma YAML, websockets y recarga en caliente, que agrandan la
+    # superficie sin uso.
+    "uvicorn>=0.52.4",
+    "httptools>=0.9.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.12.0",
+    "import-linter>=2.15",
+    "mypy>=2.3.1",
+    "pip-audit>=2.10.1",
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.16.7",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py315"
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # estilo (pycodestyle)
+    "F",       # errores (pyflakes)
+    "I",       # orden de imports
+    "N",       # nombres
+    "UP",      # sintaxis moderna
+    "B",       # errores probables
+    "S",       # seguridad (bandit)
+    "ASYNC",   # errores de código asíncrono
+    "C4",      # comprensiones
+    "SIM",     # simplificaciones
+    "RET",     # returns
+    "PTH",     # pathlib en lugar de os.path
+    "DTZ",     # fechas sin zona horaria
+    "T20",     # print olvidados
+    "ERA",     # código comentado
+    "PT",      # buenas prácticas de pytest
+    "PL",      # pylint
+    "RUF",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PLR2004"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["inciso", "tests"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src", "tests"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config", "-ra"]
+markers = ["integration: requiere un PostgreSQL real en INCISO_DATABASE_URL"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["inciso"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+
+# Arquitectura verificable (ADR-0001): la CI falla si una capa importa otra que no debe.
+[tool.importlinter]
+root_package = "inciso"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Capas de cada módulo: api e infraestructura dependen de aplicación, nunca al revés"
+type = "layers"
+containers = ["inciso.health"]
+layers = ["api | infrastructure", "application", "(domain)"]
+
+[[tool.importlinter.contracts]]
+name = "Aplicación y dominio no dependen de frameworks, infraestructura ni clientes de modelos"
+type = "forbidden"
+source_modules = ["inciso.health.application"]
+forbidden_modules = ["fastapi", "starlette", "sqlalchemy", "psycopg", "pydantic", "httpx"]

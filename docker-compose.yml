@@ -1,0 +1,24 @@
+name: inciso
+
+services:
+  db:
+    # PostgreSQL 18 con pgvector (ADR-0003), fijada por digest: la misma que la CI.
+    image: pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
+    environment:
+      POSTGRES_DB: inciso
+      POSTGRES_USER: inciso
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+    ports:
+      # Solo en la máquina local, nunca en todas las interfaces.
+      - "127.0.0.1:${INCISO_DB_PORT:-55433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inciso -d inciso"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:
