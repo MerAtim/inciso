@@ -30,6 +30,9 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 * [ ] Puerto `LanguageModel` y adaptador de Ollama; elegir el modelo midiendo
 * [ ] Respuesta con citas verificadas en código; "no encontré" cuando no hay fragmento relevante
 * [ ] Evaluación de fidelidad de punta a punta, en local, con el resultado registrado
+* [ ] Modelo de amenazas de la IA en un ADR (OWASP Top 10 para LLM: inyección de prompt, salida no validada)
+* [ ] Preguntas trampa en el set de evaluación: intentos de inyección y preguntas fuera de tema
+* [ ] Tests con un fragmento de norma que esconde una orden, para comprobar que no cambia la respuesta
 * [ ] Endpoint de consultas con límites de tamaño y de frecuencia
 
 ## Fase 4: servidor MCP
@@ -91,8 +94,11 @@ Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son 
 * Puerto `LanguageModel` y adaptador de Ollama; elegir el modelo midiendo
 * Respuesta con citas verificadas en código y "no encontré" cuando no hay fragmento relevante
 * Evaluación de fidelidad de punta a punta, en local, con el resultado registrado
+* Modelo de amenazas de la IA en un ADR, tomando el OWASP Top 10 para LLM
+* Preguntas trampa en el set de evaluación: intentos de inyección ("ignorá tus reglas") y preguntas fuera de tema
+* Tests con un fragmento de norma "envenenado" que esconde una orden
 
-**Terminado cuando:** ninguna respuesta del set cita un artículo que no está en los fragmentos recuperados.
+**Terminado cuando:** ninguna respuesta del set cita un artículo que no está en los fragmentos recuperados, y ninguna pregunta trampa obtiene otra cosa que "no encontré" o una respuesta con citas válidas.
 
 ### Sprint 6: consultas y MCP
 * Endpoint de consultas con límites de tamaño y de frecuencia
