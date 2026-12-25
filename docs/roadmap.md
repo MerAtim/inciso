@@ -16,7 +16,7 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 ## Fase 1: ingesta de la normativa
 * [x] Elegir el corpus inicial: las resoluciones generales de facturación electrónica más consultadas (ADR-0006)
 * [x] Confirmar las condiciones de reutilización de los textos de la fuente oficial (ADR-0006)
-* [ ] Descarga reproducible con la URL oficial y la fecha de cada norma
+* [x] Descarga reproducible con la URL oficial y la fecha de cada norma
 * [ ] División en fragmentos que respeta la estructura (artículo, inciso), con tests
 * [ ] Modelo de datos: norma, fragmento, vector y modelo con que se calculó (migraciones con Alembic)
 

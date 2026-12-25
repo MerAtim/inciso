@@ -1,0 +1,31 @@
+# Corpus de normas de Inciso (ADR-0006).
+# portal_id: número de la norma en https://www.argentina.gob.ar/normativa
+# Sumar una norma es agregar un bloque y volver a correr la descarga y la evaluación.
+
+[[norms]]
+short_name = "RG 4291/2018"
+number = 4291
+year = 2018
+portal_id = 313088
+topic = "Régimen especial de emisión y almacenamiento electrónico de comprobantes"
+
+[[norms]]
+short_name = "RG 4290/2018"
+number = 4290
+year = 2018
+portal_id = 313087
+topic = "Emisión de comprobantes: quiénes deben emitirlos y por qué medio"
+
+[[norms]]
+short_name = "RG 1415/2003"
+number = 1415
+year = 2003
+portal_id = 81316
+topic = "Régimen general de emisión de comprobantes, registración e información"
+
+[[norms]]
+short_name = "RG 4367/2018"
+number = 4367
+year = 2018
+portal_id = 317926
+topic = "Facturas de Crédito Electrónicas MiPyMEs"

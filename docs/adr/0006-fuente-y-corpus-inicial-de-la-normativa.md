@@ -27,7 +27,7 @@ Opción C. Reglas de uso:
 
 * Se descarga solo la página `/normativa/nacional/norma-<id>/actualizacion` de cada norma. No se descargan PDF ni archivos de `/sites/default/files/infoleg/`, que el `robots.txt` excluye.
 * Un pedido cada 10 segundos como mínimo, con un `User-Agent` que identifica al proyecto, con timeout y sin reintentos agresivos.
-* Cada norma guarda su URL, la fecha de descarga y la última modificatoria incorporada. Cada respuesta enlaza a la página de la norma en argentina.gob.ar, como pide la licencia (atribución), y aclara que el texto oficial es el del Boletín Oficial.
+* Cada norma guarda su URL, la fecha de descarga, la última modificatoria incorporada y una huella SHA-256 de su texto (no del HTML, que trae partes que cambian en cada pedido), para saber si la norma cambió entre dos descargas. Cada respuesta enlaza a la página de la norma en argentina.gob.ar, como pide la licencia (atribución), y aclara que el texto oficial es el del Boletín Oficial.
 * Los textos descargados no se suben al repositorio: se descargan de forma reproducible. Si la CI necesita fragmentos para la evaluación (ADR-0005), se decide en su sprint, respetando la atribución.
 * La Biblioteca de ARCA queda solo como referencia de consulta manual, para cruzar dudas, nunca como fuente automatizada.
 
@@ -44,7 +44,7 @@ Las normas que regulan quién factura electrónicamente, cómo y con qué compro
 
 Las modificatorias (como la RG 5614 de transparencia fiscal o la RG 5893) no entran por separado: su contenido ya está incorporado en el texto actualizado de las normas que modifican.
 
-Quedan para una versión posterior del corpus: controladores fiscales (RG 3561), exportación (RG 4401), CAEA (RG 2926) y la Ley 27.440. Sumar una norma es agregar una fila a esta tabla y volver a correr la ingesta y la evaluación.
+Quedan para una versión posterior del corpus: controladores fiscales (RG 3561), exportación (RG 4401), CAEA (RG 2926) y la Ley 27.440. La lista que usa el código está en `backend/src/inciso/normativa/corpus.toml`. Sumar una norma es agregarla ahí y en esta tabla, y volver a correr la ingesta y la evaluación.
 
 ## Consecuencias
 
