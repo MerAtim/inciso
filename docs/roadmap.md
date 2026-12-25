@@ -38,3 +38,71 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 ## Fase 5: interfaz y observabilidad
 * [ ] Interfaz web mínima para preguntar y ver las citas
 * [ ] Trazas con OpenTelemetry de cada consulta: búsqueda, modelo, tiempos (sin el texto de la pregunta)
+
+## Plan de sprints
+
+Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son la referencia: si un sprint se corre, se corren los que siguen, y lo que no entra vuelve al siguiente en vez de estirar el sprint.
+
+### Cómo se trabaja
+* **Al empezar:** las tareas del sprint pasan a Issues y al tablero (cuando el repositorio esté publicado; hasta entonces, esta lista).
+* **Al cerrar:** se marcan las tareas hechas en las fases de arriba y se anota en una línea qué salió, qué no y por qué.
+* **Terminado, para cualquier tarea:** CI en verde, tests de lo nuevo, ADR si hubo una decisión y este roadmap al día.
+
+| Sprint | Fechas | Objetivo |
+|---|---|---|
+| 1 | 4 al 15 de enero de 2027 | Cerrar la fase 0 y tener las primeras normas descargadas |
+| 2 | 18 al 29 de enero | Normas guardadas en la base, partidas en artículos e incisos |
+| 3 | 1 al 12 de febrero | Elegir el modelo de vectores con un set de evaluación propio |
+| 4 | 15 al 26 de febrero | Búsqueda híbrida medida en la CI |
+| 5 | 1 al 12 de marzo | Responder con citas verificadas o decir "no encontré" |
+| 6 | 15 al 26 de marzo | Abrir las consultas: endpoint con límites y servidor MCP |
+| 7 | 29 de marzo al 9 de abril | Interfaz web y trazas: Inciso completo |
+
+### Sprint 1: cierre de la fase 0 y descarga
+* Chequeo de salud de Ollama en readiness
+* Publicar el repositorio, proteger `main` y armar el tablero
+* Elegir el corpus inicial y confirmar las condiciones de reutilización
+* Descarga reproducible con la URL oficial y la fecha de cada norma
+
+**Terminado cuando:** `main` acepta cambios solo por PR con CI en verde y un comando descarga el corpus inicial igual cada vez.
+
+### Sprint 2: normas en la base
+* Modelo de datos con Alembic: norma, fragmento, vector y modelo con que se calculó
+* División en fragmentos por artículo e inciso, con tests sobre normas reales
+* Comando de ingesta que descarga, divide y guarda
+
+**Terminado cuando:** la ingesta deja el corpus en la base y correrla dos veces no duplica nada.
+
+### Sprint 3: modelo de vectores
+* Set de evaluación versionado: preguntas con la norma y el artículo que las responden, y preguntas sin respuesta
+* Puerto `EmbeddingModel` y adaptador de Ollama
+* Comparar al menos dos modelos con el set y registrar la elección en un ADR
+
+**Terminado cuando:** hay un ADR con la elección del modelo y los números que la justifican.
+
+### Sprint 4: búsqueda
+* Búsqueda híbrida (vectores más palabras) con filtro por vigencia
+* Vectores precalculados para la CI
+* Evaluación de la recuperación en la CI con un mínimo que corta
+
+**Terminado cuando:** un PR que empeora la búsqueda por debajo del mínimo falla en la CI.
+
+### Sprint 5: respuestas con citas
+* Puerto `LanguageModel` y adaptador de Ollama; elegir el modelo midiendo
+* Respuesta con citas verificadas en código y "no encontré" cuando no hay fragmento relevante
+* Evaluación de fidelidad de punta a punta, en local, con el resultado registrado
+
+**Terminado cuando:** ninguna respuesta del set cita un artículo que no está en los fragmentos recuperados.
+
+### Sprint 6: consultas y MCP
+* Endpoint de consultas con límites de tamaño y de frecuencia
+* Servidor MCP con la búsqueda de normativa como herramienta
+
+**Terminado cuando:** un cliente MCP consulta la normativa y recibe fragmentos con su norma y artículo.
+
+### Sprint 7: interfaz y trazas
+* Interfaz web mínima para preguntar y ver las citas
+* Trazas con OpenTelemetry de cada consulta, sin el texto de la pregunta
+* README con capturas y cómo correrlo de cero
+
+**Terminado cuando:** alguien que clona el repositorio sigue el README y hace su primera pregunta.
