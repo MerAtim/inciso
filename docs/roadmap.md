@@ -11,7 +11,7 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 * [x] PostgreSQL con pgvector en Docker Compose
 * [x] CI del backend: ruff, mypy, import-linter, pytest con cobertura y contrato OpenAPI
 * [x] Chequeo de salud de Ollama en readiness
-* [ ] Publicar el repositorio y proteger `main`: PR obligatorio, CI en verde, historial lineal
+* [x] Publicar el repositorio y proteger `main`: PR obligatorio, CI en verde, historial lineal
 
 ## Fase 1: ingesta de la normativa
 * [x] Elegir el corpus inicial: las resoluciones generales de facturación electrónica más consultadas (ADR-0006)
@@ -47,7 +47,7 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son la referencia: si un sprint se corre, se corren los que siguen, y lo que no entra vuelve al siguiente en vez de estirar el sprint.
 
 ### Cómo se trabaja
-* **Al empezar:** las tareas del sprint pasan a Issues y al tablero (cuando el repositorio esté publicado; hasta entonces, esta lista).
+* **Al empezar:** las tareas del sprint pasan a Issues, asignadas al milestone del sprint (cada sprint es un milestone con su fecha de cierre).
 * **Al cerrar:** se marcan las tareas hechas en las fases de arriba y se anota en una línea qué salió, qué no y por qué.
 * **Terminado, para cualquier tarea:** CI en verde, tests de lo nuevo, ADR si hubo una decisión y este roadmap al día.
 
