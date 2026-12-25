@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Chequeos de calidad del backend: uno por nombre, o todos.
+# Uso: scripts/check-backend.sh [format|lint|types|layers|tests|all]
+#
+# Lo ejecutan el hook pre-push (local) y el pipeline de CI, con los mismos
+# nombres. Es a propósito: un chequeo que se agrega acá entra en los dos lados a
+# la vez y no pueden separarse. La CI sigue siendo la autoridad.
+set -euo pipefail
+
+raiz="$(git rev-parse --show-toplevel)"
+cd "$raiz/backend"
+
+# En Windows la consola no toma UTF-8 por defecto y la salida lleva tildes.
+export PYTHONIOENCODING=utf-8
+
+# Formato y estilo son distintos: `ruff format` acomoda, `ruff check` busca
+# problemas. Pasar uno no implica pasar el otro.
+format() { uv run ruff format --check .; }
+lint() { uv run ruff check .; }
+types() { uv run mypy; }
+layers() { uv run lint-imports; }
+
+# Los tests de integración necesitan un PostgreSQL de verdad. Sin base, corren
+# los demás y la cobertura no se compara contra el mínimo: no se afirma un
+# número que no se midió. La CI siempre tiene base y siempre lo compara.
+tests() {
+  if [[ -z "${INCISO_DATABASE_URL:-}" ]]; then
+    {
+      echo "Aviso: sin INCISO_DATABASE_URL no corren los tests de integración."
+      echo "  * Levantá la base: docker compose up --detach --wait db"
+      echo "  * Y exportá (con 127.0.0.1, no localhost, por IPv6 en Windows):"
+      echo "      export INCISO_DATABASE_URL=postgresql+psycopg://inciso:<clave de .env>@127.0.0.1:55433/inciso"
+      echo "  * La CI corre todos los tests con el mínimo de cobertura puesto."
+    } >&2
+    uv run pytest -m "not integration" --cov --cov-report=term-missing --cov-fail-under=0
+    return
+  fi
+  uv run pytest --cov --cov-report=term-missing
+}
+
+all() {
+  local chequeo
+  for chequeo in format lint types layers tests; do
+    echo "== backend: ${chequeo}"
+    "$chequeo"
+  done
+}
+
+chequeo="${1:-all}"
+case "$chequeo" in
+  format | lint | types | layers | tests | all) "$chequeo" ;;
+  *)
+    echo "Chequeo desconocido: ${chequeo}." >&2
+    echo "Válidos: format, lint, types, layers, tests, all" >&2
+    exit 2
+    ;;
+esac
