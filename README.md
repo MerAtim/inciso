@@ -1,0 +1,51 @@
+# Inciso
+
+Asistente que responde preguntas sobre la normativa de facturación electrónica argentina y **cita el artículo y el inciso de donde sale cada respuesta**. Si no encuentra la respuesta en la normativa, lo dice en vez de inventarla.
+
+Estado: en desarrollo, fase 0 del [roadmap](docs/roadmap.md).
+
+## Por qué
+
+La normativa de facturación está repartida en muchas resoluciones que se modifican entre sí. Un asistente de IA general responde con seguridad aunque no sepa. Inciso busca primero en el texto oficial, responde solo con lo que encontró y muestra la cita para que cualquiera la verifique.
+
+Las respuestas son orientativas y no reemplazan el consejo de un contador.
+
+## Cómo funciona
+
+* **Búsqueda:** la normativa se parte en fragmentos que respetan su estructura (artículo, inciso) y se indexa en PostgreSQL con pgvector, para buscar por significado y por palabras ([ADR-0003](docs/adr/0003-postgresql-con-pgvector.md)).
+* **Modelos locales:** los modelos de IA corren en la propia máquina con Ollama, sin costo y sin que la pregunta salga de ahí. El código los usa detrás de puertos, así que cambiar de modelo es cambiar un adaptador ([ADR-0002](docs/adr/0002-modelos-de-ia-locales-con-ollama.md)).
+* **Citas verificadas y evaluación:** cada cita se comprueba en código contra los fragmentos recuperados, y un set de preguntas mide la calidad en cada cambio ([ADR-0005](docs/adr/0005-respuestas-con-citas-y-evaluacion.md)).
+
+## Stack
+
+* **Backend:** Python 3.15, FastAPI, Pydantic v2, SQLAlchemy 2, `uv`.
+* **Datos:** PostgreSQL 18 con pgvector.
+* **IA:** Ollama (embeddings y modelo de lenguaje).
+* **Calidad:** pytest, ruff, mypy estricto, import-linter (capas de Clean Architecture), GitHub Actions.
+
+Decisiones y su porqué: [docs/adr](docs/adr/README.md).
+
+## Desarrollo
+
+Requisitos: Python 3.15, [uv](https://docs.astral.sh/uv/), Docker y [Ollama](https://ollama.com).
+
+```bash
+git config core.hooksPath .githooks       # validación de commits y ramas
+cp .env.example .env                      # completar POSTGRES_PASSWORD
+docker compose up --detach --wait db      # PostgreSQL con pgvector
+
+cd backend
+uv sync
+uv run python -m inciso.dev_server       # http://127.0.0.1:8000/api/docs
+```
+
+Chequeos (los mismos que corre la CI):
+
+```bash
+scripts/check-backend.sh all              # formato, estilo, tipos, capas y tests
+```
+
+## Convenciones
+
+* Commits: Conventional Commits con la descripción en español. Se validan con un hook local y en la CI.
+* Ramas: `<tipo>/<descripción>` en español sin tildes, integradas por PR con rebase ([ADR-0004](docs/adr/0004-estrategia-de-ramas.md)).
