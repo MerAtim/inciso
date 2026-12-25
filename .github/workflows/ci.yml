@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  commits:
+    name: Mensajes de commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Obtener el código con historial completo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validar los mensajes del rango
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash scripts/check-commit-range.sh "$BASE_SHA" "$HEAD_SHA"
+
+  rama:
+    name: Nombre de rama
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validar el nombre de la rama
+        env:
+          RAMA: ${{ github.head_ref }}
+        run: bash scripts/check-branch-name.sh "$RAMA"
+
+  secretos:
+    name: Escaneo de secretos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - name: Obtener el código con historial completo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Instalar gitleaks verificando el checksum
+        run: |
+          archivo="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 8 --retry-all-errors --connect-timeout 20 \
+            -o "$archivo" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archivo}"
+          echo "${GITLEAKS_SHA256}  ${archivo}" | sha256sum --check --strict
+          tar -xzf "$archivo" gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Buscar secretos en todo el historial
+        run: gitleaks git --redact --verbose --exit-code 1 .
+
+  backend:
+    name: Backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        # La misma imagen que el compose (ADR-0003): PostgreSQL 18 con pgvector.
+        image: pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
+        env:
+          POSTGRES_DB: inciso_test
+          POSTGRES_USER: inciso
+          POSTGRES_PASSWORD: solo_para_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U inciso -d inciso_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      INCISO_ENVIRONMENT: test
+      INCISO_DATABASE_URL: postgresql+psycopg://inciso:solo_para_ci@localhost:5432/inciso_test
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Instalar dependencias
+        run: uv sync --locked
+
+      # Cada paso llama al mismo script que corre el hook pre-push.
+      - name: Formato
+        run: bash ../scripts/check-backend.sh format
+
+      - name: Estilo y seguridad
+        run: bash ../scripts/check-backend.sh lint
+
+      - name: Tipos
+        run: bash ../scripts/check-backend.sh types
+
+      - name: Capas de la arquitectura
+        run: bash ../scripts/check-backend.sh layers
+
+      - name: Tests con cobertura
+        run: bash ../scripts/check-backend.sh tests
+
+      - name: Contrato OpenAPI al día
+        run: |
+          uv run python -m inciso.openapi /tmp/openapi.json
+          diff -u openapi.json /tmp/openapi.json
