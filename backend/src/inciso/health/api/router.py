@@ -1,7 +1,7 @@
 """Endpoints de salud.
 
 * liveness: el proceso está vivo (no consulta dependencias).
-* readiness: la API puede atender pedidos (consulta la base de datos).
+* readiness: la API puede atender pedidos (consulta la base de datos y el servidor de modelos).
 """
 
 from typing import Annotated, Literal
@@ -23,6 +23,7 @@ class LivenessResponse(BaseModel):
 class ReadinessResponse(BaseModel):
     status: ComponentStatus
     database: ComponentStatus
+    model_server: ComponentStatus
 
 
 def get_check_readiness(request: Request) -> CheckReadiness:
@@ -59,4 +60,8 @@ async def ready(
     report = await check_readiness.execute()
     if not report.ready:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
-    return ReadinessResponse(status=_status(report.ready), database=_status(report.database))
+    return ReadinessResponse(
+        status=_status(report.ready),
+        database=_status(report.database),
+        model_server=_status(report.model_server),
+    )

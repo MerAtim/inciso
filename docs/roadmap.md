@@ -10,7 +10,7 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 * [x] API con chequeos de salud (liveness y readiness contra la base)
 * [x] PostgreSQL con pgvector en Docker Compose
 * [x] CI del backend: ruff, mypy, import-linter, pytest con cobertura y contrato OpenAPI
-* [ ] Chequeo de salud de Ollama en readiness
+* [x] Chequeo de salud de Ollama en readiness
 * [ ] Publicar el repositorio y proteger `main`: PR obligatorio, CI en verde, historial lineal
 
 ## Fase 1: ingesta de la normativa

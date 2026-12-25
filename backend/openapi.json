@@ -88,12 +88,16 @@
           },
           "database": {
             "$ref": "#/components/schemas/ComponentStatus"
+          },
+          "model_server": {
+            "$ref": "#/components/schemas/ComponentStatus"
           }
         },
         "type": "object",
         "required": [
           "status",
-          "database"
+          "database",
+          "model_server"
         ],
         "title": "ReadinessResponse"
       }

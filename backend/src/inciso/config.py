@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import SecretStr, field_validator
+from pydantic import HttpUrl, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _DATABASE_DRIVER = "postgresql+psycopg://"
@@ -17,6 +17,8 @@ class Settings(BaseSettings):
 
     environment: Literal["development", "test", "production"] = "development"
     database_url: SecretStr
+    # 127.0.0.1 y no localhost: en Windows, localhost resuelve primero a IPv6.
+    ollama_url: HttpUrl = HttpUrl("http://127.0.0.1:11434")
 
     @field_validator("database_url")
     @classmethod

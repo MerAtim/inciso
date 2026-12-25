@@ -1,7 +1,9 @@
 """Implementaciones en memoria de los puertos, para tests sin infraestructura."""
 
 
-class FakeDatabaseProbe:
+class FakeProbe:
+    """Sirve para cualquier puerto de salud: base de datos o servidor de modelos."""
+
     def __init__(self, *, reachable: bool) -> None:
         self.reachable = reachable
         self.calls = 0
