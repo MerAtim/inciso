@@ -1,0 +1,9 @@
+# Architecture Decision Records
+
+| N.º | Título | Estado | Fecha |
+|-----|--------|--------|-------|
+| [0001](0001-monolito-modular-fastapi-clean-architecture.md) | Monolito modular con FastAPI y Clean Architecture | Aceptado | 2026-12-25 |
+| [0002](0002-modelos-de-ia-locales-con-ollama.md) | Modelos de IA locales con Ollama, detrás de puertos | Aceptado | 2026-12-25 |
+| [0003](0003-postgresql-con-pgvector.md) | PostgreSQL con pgvector para guardar y buscar la normativa | Aceptado | 2026-12-25 |
+| [0004](0004-estrategia-de-ramas.md) | Estrategia de ramas | Aceptado | 2026-12-25 |
+| [0005](0005-respuestas-con-citas-y-evaluacion.md) | Respuestas con citas verificables y evaluación automática | Propuesto | 2026-12-25 |
