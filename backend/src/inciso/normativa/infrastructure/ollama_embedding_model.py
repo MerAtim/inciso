@@ -25,6 +25,31 @@ class Prefixes:
     query: str = ""
 
 
+# Los prefijos que recomienda la ficha de cada modelo (consultadas el 2026-12-26). bge-m3 no
+# usa; Qwen3 recomienda la instrucción en inglés aun para textos en otros idiomas.
+KNOWN_PREFIXES = {
+    "bge-m3": Prefixes(),
+    "embeddinggemma": Prefixes(
+        document="title: none | text: ", query="task: search result | query: "
+    ),
+    "qwen3-embedding": Prefixes(
+        query=(
+            "Instruct: Given a web search query, retrieve relevant passages that answer"
+            " the query\nQuery:"
+        )
+    ),
+}
+
+
+def prefixes_for(model: str) -> Prefixes:
+    """Prefijos de un modelo de Ollama, con o sin etiqueta: "qwen3-embedding:0.6b"."""
+    name = model.split(":", 1)[0]
+    if name not in KNOWN_PREFIXES:
+        msg = f"No se conocen los prefijos de {model}: hay que sumarlos a KNOWN_PREFIXES"
+        raise ValueError(msg)
+    return KNOWN_PREFIXES[name]
+
+
 class OllamaEmbeddingModel:
     def __init__(
         self,
