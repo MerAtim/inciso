@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Chequeos de calidad del backend: uno por nombre, o todos.
-# Uso: scripts/check-backend.sh [format|lint|types|layers|tests|all]
+# Uso: scripts/check-backend.sh [format|lint|types|layers|migrations|tests|all]
 #
 # Lo ejecutan el hook pre-push (local) y el pipeline de CI, con los mismos
 # nombres. Es a propósito: un chequeo que se agrega acá entra en los dos lados a
@@ -19,6 +19,20 @@ format() { uv run ruff format --check .; }
 lint() { uv run ruff check .; }
 types() { uv run mypy; }
 layers() { uv run lint-imports; }
+
+# Las migraciones se prueban de ida y de vuelta contra una base real (ADR-0007):
+# se aplican, `alembic check` compara el modelo con la base, se revierten hasta
+# el principio y se vuelven a aplicar, que es como quedan para los tests.
+migrations() {
+  if [[ -z "${INCISO_DATABASE_URL:-}" ]]; then
+    echo "Aviso: sin INCISO_DATABASE_URL se omite el chequeo de migraciones. Lo verifica la CI." >&2
+    return 0
+  fi
+  uv run alembic upgrade head
+  uv run alembic check
+  uv run alembic downgrade base
+  uv run alembic upgrade head
+}
 
 # Los tests de integración necesitan un PostgreSQL de verdad. Sin base, corren
 # los demás y la cobertura no se compara contra el mínimo: no se afirma un
@@ -40,7 +54,7 @@ tests() {
 
 all() {
   local chequeo
-  for chequeo in format lint types layers tests; do
+  for chequeo in format lint types layers migrations tests; do
     echo "== backend: ${chequeo}"
     "$chequeo"
   done
@@ -48,10 +62,10 @@ all() {
 
 chequeo="${1:-all}"
 case "$chequeo" in
-  format | lint | types | layers | tests | all) "$chequeo" ;;
+  format | lint | types | layers | migrations | tests | all) "$chequeo" ;;
   *)
     echo "Chequeo desconocido: ${chequeo}." >&2
-    echo "Válidos: format, lint, types, layers, tests, all" >&2
+    echo "Válidos: format, lint, types, layers, migrations, tests, all" >&2
     exit 2
     ;;
 esac
