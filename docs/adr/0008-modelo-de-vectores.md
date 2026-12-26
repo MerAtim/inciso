@@ -65,3 +65,4 @@ Tiempos: el corpus completo tardó 50 a 100 s con embeddinggemma, 60 a 180 s con
 
 * El umbral concreto de "no encontré" se fija en el sprint 5, con las preguntas trampa sumadas al set.
 * Los tiempos son de una sola máquina, sin GPU, y variaron entre corridas.
+* Los números son de la versión 1 del set. En la versión 2, la fe-012 (sanciones) suma como respuesta el artículo 25 de la RG 4290, que dice qué puede hacer el organismo ante incumplimientos.

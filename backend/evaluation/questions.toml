@@ -12,7 +12,7 @@
 # Criterio de las respuestas esperadas: se verificaron contra el texto actualizado
 # descargado el 2026-12-25. Si la norma cambia, este set se revisa.
 
-version = 1
+version = 2
 
 # RG 4291/2018: régimen de factura electrónica
 
@@ -109,8 +109,9 @@ question = "¿Qué sanciones hay si no cumplo con el régimen de factura electr�
 expected = [
   { norm = "RG 4291/2018", provision = "Artículo 24°" },
   { norm = "RG 1415/2003", provision = "Artículo 63°" },
+  { norm = "RG 4290/2018", provision = "Artículo 25°" },
 ]
-answer = "Las previstas en la Ley 11.683 de procedimiento tributario."
+answer = "Las previstas en la Ley 11.683 de procedimiento tributario. Además, ante incumplimientos el organismo puede, entre otras medidas, no otorgar el CAEA como método de contingencia."
 
 # RG 4290/2018: quiénes emiten y por qué medio
 
