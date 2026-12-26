@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Chequeos de calidad del backend: uno por nombre, o todos.
-# Uso: scripts/check-backend.sh [format|lint|types|layers|migrations|tests|all]
+# Uso: scripts/check-backend.sh [format|lint|types|layers|migrations|tests|retrieval|all]
 #
 # Lo ejecutan el hook pre-push (local) y el pipeline de CI, con los mismos
 # nombres. Es a propósito: un chequeo que se agrega acá entra en los dos lados a
@@ -52,9 +52,19 @@ tests() {
   uv run pytest --cov --cov-report=term-missing
 }
 
+# La búsqueda se mide con el fixture del set de evaluación (ADR-0005): carga el corpus y
+# sus vectores en la base y falla si queda debajo del mínimo. No necesita Ollama.
+retrieval() {
+  if [[ -z "${INCISO_DATABASE_URL:-}" ]]; then
+    echo "Aviso: sin INCISO_DATABASE_URL no se mide la búsqueda. Lo verifica la CI." >&2
+    return 0
+  fi
+  uv run python -m inciso.check_retrieval
+}
+
 all() {
   local chequeo
-  for chequeo in format lint types layers migrations tests; do
+  for chequeo in format lint types layers migrations tests retrieval; do
     echo "== backend: ${chequeo}"
     "$chequeo"
   done
@@ -62,10 +72,10 @@ all() {
 
 chequeo="${1:-all}"
 case "$chequeo" in
-  format | lint | types | layers | migrations | tests | all) "$chequeo" ;;
+  format | lint | types | layers | migrations | tests | retrieval | all) "$chequeo" ;;
   *)
     echo "Chequeo desconocido: ${chequeo}." >&2
-    echo "Válidos: format, lint, types, layers, migrations, tests, all" >&2
+    echo "Válidos: format, lint, types, layers, migrations, tests, retrieval, all" >&2
     exit 2
     ;;
 esac
