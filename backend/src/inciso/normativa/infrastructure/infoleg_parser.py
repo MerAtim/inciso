@@ -43,6 +43,9 @@ _LABEL = re.compile(r"^(?P<label>[a-zñ]{1,2}\)|\d{1,3}\.(?!\d)|\d{1,3}\))\s")
 _NOTE_START = re.compile(r"^\(\s*Nota Infoleg", re.I)
 _PUBLICATION_MARK = re.compile(r"^(?:e\.\s*\d{1,2}/\d{1,2}/\d{4}|NOTA:|IF-\d{4}-)")
 _HISTORY = re.compile(r"^Antecedentes normativos\b", re.I)
+# InfoLEG reemplaza el texto de un artículo derogado por una nota: "ARTÍCULO 27.- (Artículo
+# derogado por art. 3° de la Resolución General N° 5866/2026 ...)".
+_REPEALED = re.compile(r"^\S+\s*\d+[^(]{0,20}\(\s*Art[íi]culo\s+derogad[oa]\b")
 _CLOSING = re.compile(r"\b(?:Comun[íi]quese|arch[íi]vese)\b", re.I)
 
 _TITLE_LEVEL, _CHAPTER_LEVEL, _SECTION_LEVEL, _DASH_LEVEL = range(4)
@@ -80,6 +83,10 @@ def body_blocks(page: str) -> list[str]:
 
 def _is_note(text: str) -> bool:
     return text.startswith("(") and (bool(amendments_in(text)) or bool(_NOTE_START.match(text)))
+
+
+def _is_repealed(paragraphs: Sequence[Paragraph]) -> bool:
+    return len(paragraphs) == 1 and _REPEALED.match(paragraphs[0].text) is not None
 
 
 def _mostly_upper(text: str) -> bool:
@@ -142,6 +149,7 @@ class _Builder:
                     paragraphs=tuple(self.paragraphs),
                     amendments=tuple(dict.fromkeys(self.amendments)),
                     annex=self.annex,
+                    in_force=not _is_repealed(self.paragraphs),
                 )
             )
         self.label = None

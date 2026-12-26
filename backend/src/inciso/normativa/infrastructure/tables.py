@@ -3,12 +3,15 @@
 from pgvector.sqlalchemy import VECTOR
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     Column,
+    Computed,
     Date,
     DateTime,
     ForeignKey,
     Identity,
+    Index,
     Integer,
     SmallInteger,
     String,
@@ -18,7 +21,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
 
 from inciso.database import metadata
 
@@ -51,6 +54,15 @@ norms = Table(
     ),
 )
 
+# array_to_string figura como STABLE porque con otros tipos depende de la configuración, y
+# una columna calculada exige funciones IMMUTABLE. Con texto es inmutable: la migración 0003
+# crea esta envoltura.
+JOIN_HEADINGS = "inciso_join_headings"
+SEARCH_VECTOR = (
+    f"setweight(to_tsvector('spanish'::regconfig, {JOIN_HEADINGS}(headings)), 'A') || "
+    "setweight(to_tsvector('spanish'::regconfig, text), 'B')"
+)
+
 fragments = Table(
     "fragments",
     metadata,
@@ -66,11 +78,21 @@ fragments = Table(
     # Lista de {"norm", "published_on"}: se guarda y se muestra con la cita, no se consulta
     # por sus partes, así que no justifica una tabla propia.
     Column("amendments", JSONB, nullable=False, server_default=text("'[]'::jsonb")),
+    Column("in_force", Boolean, nullable=False),
+    # Índice de texto completo en español ("facturas" encuentra "factura"). Lo calcula la base,
+    # así nunca queda desincronizado del texto. Los títulos pesan más (A) que el texto (B).
+    Column(
+        "search_vector",
+        TSVECTOR,
+        Computed(SEARCH_VECTOR, persisted=True),
+        nullable=False,
+    ),
     UniqueConstraint("norm_id", "position", name="uq_fragments_norm_id_position"),
     CheckConstraint("position >= 0", name="position_non_negative"),
     CheckConstraint("char_length(text) > 0", name="text_not_empty"),
     CheckConstraint(f"text_sha256 ~ '{SHA256_HEX}'", name="text_sha256_hex"),
     CheckConstraint("jsonb_typeof(amendments) = 'array'", name="amendments_is_array"),
+    Index("ix_fragments_search_vector", "search_vector", postgresql_using="gin"),
 )
 
 fragment_embeddings = Table(

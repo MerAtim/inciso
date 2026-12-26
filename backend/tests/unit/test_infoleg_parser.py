@@ -193,3 +193,18 @@ def test_adapter_parses_a_downloaded_norm() -> None:
 def test_adapter_reports_unreadable_pages_with_the_norm_name() -> None:
     with pytest.raises(NormSourceError, match="RG 4291/2018: La página no tiene el cuerpo"):
         InfolegProvisionParser().parse(_downloaded("<html>sin cuerpo</html>"))
+
+
+def test_a_repealed_article_is_kept_but_marked_as_not_in_force() -> None:
+    page = _page(
+        "<p><strong>Art. 7º </strong>— (Artículo derogado por art. 18 punto 3. de la"
+        " Resolución General N° 4597/2019 de la AFIP B.O. 01/10/2019.)</p>"
+        "<p><strong>Art. 8º </strong>— Los comprobantes son los siguientes:</p>"
+        "<p>2. (Punto derogado por art. 35 de la Resolución General N° 3561/2013.)</p>"
+    )
+
+    repealed, partly = parse_provisions(page)
+
+    assert not repealed.in_force
+    # Un punto derogado no deroga el artículo entero.
+    assert partly.in_force

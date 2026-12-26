@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -187,8 +188,12 @@ def test_fragments_sha256_is_stable() -> None:
 
 @pytest.mark.parametrize(
     "changed",
-    [_fragment(text="ARTÍCULO 1°.- Otro texto."), _fragment(provision="Artículo 2°")],
-    ids=["texto", "cita"],
+    [
+        _fragment(text="ARTÍCULO 1°.- Otro texto."),
+        _fragment(provision="Artículo 2°"),
+        replace(_fragment(), in_force=False),
+    ],
+    ids=["texto", "cita", "vigencia"],
 )
 def test_fragments_sha256_changes_with_text_or_citation(changed: Fragment) -> None:
     assert fragments_sha256([changed]) != fragments_sha256([_fragment()])
@@ -196,3 +201,17 @@ def test_fragments_sha256_changes_with_text_or_citation(changed: Fragment) -> No
 
 def test_fragment_text_sha256_hashes_only_the_text() -> None:
     assert _fragment().text_sha256 == _fragment(provision="Artículo 9°").text_sha256
+
+
+def test_fragments_inherit_the_validity_of_their_provision() -> None:
+    repealed = Provision(
+        label="Artículo 27°",
+        headings=(),
+        paragraphs=(_p("ARTÍCULO 27.- (Artículo derogado por art. 3° de la RG 5866/2026.)"),),
+        in_force=False,
+    )
+
+    [fragment] = build_fragments(RG_4291, [repealed])
+
+    assert not fragment.in_force
+    assert build_fragments(RG_4291, [_provision(_p("ARTÍCULO 8°.- Pautas."))])[0].in_force

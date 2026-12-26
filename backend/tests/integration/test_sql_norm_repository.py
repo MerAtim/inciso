@@ -124,3 +124,20 @@ async def test_saves_nothing_if_one_norm_is_rejected_by_the_database(
         await SqlAlchemyNormRepository(engine).save([valid, invalid])
 
     assert await _fragment_count(engine) == 0
+
+
+async def test_saves_whether_each_fragment_is_in_force(engine: AsyncEngine) -> None:
+    parsed = _parsed(NORM_A, "ARTÍCULO 1°.- Vigente.", "ARTÍCULO 2°.- Derogado.")
+    repealed = replace(parsed.fragments[1], in_force=False)
+    parsed = replace(parsed, fragments=(parsed.fragments[0], repealed))
+
+    await SqlAlchemyNormRepository(engine).save([parsed])
+
+    async with engine.connect() as connection:
+        rows = await connection.execute(
+            select(fragments.c.position, fragments.c.in_force)
+            .join(norms)
+            .where(norms.c.portal_id == NORM_A.portal_id)
+            .order_by(fragments.c.position)
+        )
+        assert rows.all() == [(0, True), (1, False)]

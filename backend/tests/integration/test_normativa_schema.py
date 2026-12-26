@@ -7,7 +7,7 @@ from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 
 import pytest
-from sqlalchemy import func, insert, select
+from sqlalchemy import Select, func, insert, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 
@@ -16,6 +16,8 @@ from inciso.normativa.infrastructure.tables import fragment_embeddings, fragment
 pytestmark = [pytest.mark.anyio, pytest.mark.integration]
 
 SHA = "a" * 64
+# Un id que no existe en el portal: la base local puede tener el corpus real ingerido.
+TEST_PORTAL_ID = 9_100_000
 
 
 @pytest.fixture
@@ -34,12 +36,12 @@ async def _norm(connection: AsyncConnection) -> int:
     result = await connection.execute(
         insert(norms)
         .values(
-            portal_id=313088,
-            short_name="RG 4291/2018",
-            number=4291,
+            portal_id=TEST_PORTAL_ID,
+            short_name="RG 9100000/2018",
+            number=9_100_000,
             year=2018,
             topic="Factura electrónica",
-            source_url="https://www.argentina.gob.ar/normativa/nacional/norma-313088/actualizacion",
+            source_url="https://example.test/norma",
             retrieved_at=datetime(2026, 12, 25, tzinfo=UTC),
             text_sha256=SHA,
             fragments_sha256=SHA,
@@ -62,6 +64,7 @@ async def _fragment(connection: AsyncConnection, norm_id: int, position: int = 0
             text="ARTÍCULO 8°.- Pautas.",
             text_sha256=SHA,
             amendments=[{"norm": "RG 5893/2026", "published_on": "2026-08-31"}],
+            in_force=True,
         )
         .returning(fragments.c.id)
     )
@@ -143,3 +146,31 @@ async def test_deleting_a_norm_deletes_its_fragments_and_vectors(
 
     remaining = await connection.execute(select(func.count()).select_from(fragment_embeddings))
     assert remaining.scalar_one() == 0
+
+
+async def test_the_search_vector_indexes_headings_and_text_in_spanish(
+    connection: AsyncConnection,
+) -> None:
+    fragment_id = await _fragment(connection, await _norm(connection))
+
+    def matches(query: str) -> Select[int]:
+        return select(fragments.c.id).where(
+            fragments.c.id == fragment_id,
+            fragments.c.search_vector.op("@@")(func.websearch_to_tsquery("spanish", query)),
+        )
+
+    # "pauta" encuentra "Pautas" (raíz en español) y "título" encuentra el encabezado.
+    assert (await connection.execute(matches("pauta"))).scalar_one_or_none() == fragment_id
+    assert (await connection.execute(matches("título"))).scalar_one_or_none() == fragment_id
+    assert (await connection.execute(matches("remito"))).scalar_one_or_none() is None
+
+
+async def test_a_fragment_requires_its_validity(connection: AsyncConnection) -> None:
+    norm_id = await _norm(connection)
+
+    with pytest.raises(IntegrityError, match="in_force"):
+        await connection.execute(
+            insert(fragments).values(
+                norm_id=norm_id, position=0, provision="Artículo 1°", text="x", text_sha256=SHA
+            )
+        )

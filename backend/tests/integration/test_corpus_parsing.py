@@ -95,3 +95,15 @@ def test_evaluation_set_cites_provisions_that_exist() -> None:
     ]
 
     assert missing == []
+
+
+def test_only_the_repealed_articles_are_not_in_force() -> None:
+    repealed = {
+        (number, p.label) for number in REFERENCES for p in _provisions(number) if not p.in_force
+    }
+
+    assert repealed == {
+        (4291, "Artículo 27°"),
+        (4291, "Artículo 30°"),
+        *((1415, f"Artículo {n}°") for n in (7, 21, 22, 48, 49, 50, 55)),
+    }
