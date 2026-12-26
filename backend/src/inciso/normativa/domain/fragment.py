@@ -33,6 +33,8 @@ class Provision:
     paragraphs: tuple[Paragraph, ...]
     amendments: tuple[Amendment, ...] = ()
     annex: str | None = None
+    # Una disposición derogada se conserva para poder decir que lo está, pero no se busca.
+    in_force: bool = True
 
     @property
     def text(self) -> str:
@@ -49,6 +51,7 @@ class Fragment:
     headings: tuple[str, ...]
     text: str
     amendments: tuple[Amendment, ...]
+    in_force: bool = True
 
     @property
     def text_sha256(self) -> str:
@@ -193,6 +196,7 @@ def build_fragments(
                     headings=provision.headings,
                     text=text,
                     amendments=provision.amendments,
+                    in_force=provision.in_force,
                 )
             )
     return fragments
@@ -212,6 +216,7 @@ def fragments_sha256(fragments: Sequence[Fragment]) -> str:
             "incisos": list(fragment.incisos),
             "headings": list(fragment.headings),
             "text": fragment.text,
+            "in_force": fragment.in_force,
             "amendments": [
                 [amendment.norm, amendment.published_on.isoformat()]
                 for amendment in fragment.amendments

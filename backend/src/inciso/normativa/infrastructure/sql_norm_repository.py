@@ -38,6 +38,7 @@ def _fragment_values(norm_id: int, fragment: Fragment) -> dict[str, object]:
         "headings": list(fragment.headings),
         "text": fragment.text,
         "text_sha256": fragment.text_sha256,
+        "in_force": fragment.in_force,
         "amendments": [
             {"norm": a.norm, "published_on": a.published_on.isoformat()}
             for a in fragment.amendments
