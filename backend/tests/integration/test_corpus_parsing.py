@@ -12,6 +12,7 @@ import pytest
 from inciso.normativa.domain.fragment import DEFAULT_MAX_CHARS, Provision, build_fragments
 from inciso.normativa.infrastructure.corpus_manifest import load_manifest
 from inciso.normativa.infrastructure.infoleg_parser import parse_provisions
+from tests.evaluation_set import questions
 
 CORPUS = Path(__file__).resolve().parents[3] / "data" / "corpus"
 REFERENCES = {reference.number: reference for reference in load_manifest()}
@@ -77,3 +78,19 @@ def test_every_fragment_is_close_to_the_target_size() -> None:
         fragments = build_fragments(reference, _provisions(number))
         assert fragments, reference.short_name
         assert max(len(fragment.text) for fragment in fragments) < 1.5 * DEFAULT_MAX_CHARS
+
+
+def test_evaluation_set_cites_provisions_that_exist() -> None:
+    numbers = {reference.short_name: reference.number for reference in REFERENCES.values()}
+    provisions = {
+        name: {(p.annex, p.label) for p in _provisions(number)} for name, number in numbers.items()
+    }
+
+    missing = [
+        (question["id"], expected["provision"])
+        for question in questions()
+        for expected in question["expected"]
+        if (expected.get("annex"), expected["provision"]) not in provisions[expected["norm"]]
+    ]
+
+    assert missing == []
