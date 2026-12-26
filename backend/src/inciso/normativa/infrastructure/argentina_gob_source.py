@@ -7,19 +7,19 @@ Reglas de uso (ADR-0006):
 """
 
 import asyncio
-import html
 import json
 import re
 import time
 from collections.abc import Awaitable, Callable
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from typing import Any
 from urllib.robotparser import RobotFileParser
 
 import httpx2
 
 from inciso.normativa.application.download_corpus import NormSourceError
-from inciso.normativa.domain.norm import Amendment, DownloadedNorm, NormReference
+from inciso.normativa.domain.norm import DownloadedNorm, NormReference
+from inciso.normativa.infrastructure.infoleg_text import extract_text, last_amendment
 
 BASE_URL = "https://www.argentina.gob.ar"
 ROBOTS_PATH = "/robots.txt"
@@ -27,50 +27,12 @@ MAX_CONTENT_BYTES = 5 * 1024 * 1024
 
 _JSON_LD = re.compile(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
 _TITLE = re.compile(r"<title>(.*?)</title>", re.S)
-_TAG = re.compile(r"<[^>]+>")
-_NON_TEXT = re.compile(r"<(script|style)\b.*?</\1>", re.S | re.I)
-_SPACES = re.compile(r"\s+")
-# Nota de InfoLEG en cada parte modificada, por ejemplo: Cuadro sustituido por art. 1° inc. a)
-# de la Resolución General N° 5866/2026 [...] B.O. 29/6/2026. Las notas pueden tener paréntesis
-# adentro, así que no se delimitan por paréntesis: se busca el verbo, la norma y su fecha, sin
-# cruzar a otra norma en el medio (para no juntar una norma con la fecha de otra).
-_NOT_ANOTHER_NORM = r"(?:(?!Resoluci[óo]n).)"
-_NOTE = re.compile(
-    r"(?:sustituid|incorporad|derogad|modificad|reemplazad)[oa]s?\s+por\b"
-    rf"{_NOT_ANOTHER_NORM}{{0,80}}?"
-    r"Resoluci[óo]n (?P<general>General )?(?:Conjunta )?N[°º]\s*(?P<number>[\d.]+)/(?P<year>\d{4})"
-    rf"{_NOT_ANOTHER_NORM}{{0,200}}?"
-    r"B\.\s?O\.\s*(?P<day>\d{1,2})/(?P<month>\d{1,2})/(?P<published>\d{4})",
-    re.S,
-)
-
 type Sleep = Callable[[float], Awaitable[None]]
 type Clock = Callable[[], float]
 
 
 def norm_url(reference: NormReference) -> str:
     return f"{BASE_URL}/normativa/nacional/norma-{reference.portal_id}/actualizacion"
-
-
-def extract_text(page: str) -> str:
-    """Texto visible de la página, sin scripts ni estilos y con los espacios normalizados."""
-    visible = _TAG.sub(" ", _NON_TEXT.sub(" ", page))
-    return _SPACES.sub(" ", html.unescape(visible)).strip()
-
-
-def last_amendment(page: str) -> Amendment | None:
-    """La modificatoria más reciente según las notas de la fuente, o None si no hay notas."""
-    text = extract_text(page)
-    found: list[Amendment] = []
-    for note in _NOTE.finditer(text):
-        try:
-            published_on = date(int(note["published"]), int(note["month"]), int(note["day"]))
-        except ValueError:
-            continue
-        kind = "RG" if note["general"] else "Resolución"
-        number = note["number"].replace(".", "")
-        found.append(Amendment(norm=f"{kind} {number}/{note['year']}", published_on=published_on))
-    return max(found, key=lambda amendment: amendment.published_on, default=None)
 
 
 def _legislation_identifier(page: str) -> str | None:
