@@ -8,3 +8,4 @@
 | [0004](0004-estrategia-de-ramas.md) | Estrategia de ramas | Aceptado | 2026-12-25 |
 | [0005](0005-respuestas-con-citas-y-evaluacion.md) | Respuestas con citas verificables y evaluación automática | Propuesto | 2026-12-25 |
 | [0006](0006-fuente-y-corpus-inicial-de-la-normativa.md) | Fuente y corpus inicial de la normativa | Aceptado | 2026-12-25 |
+| [0007](0007-esquema-de-la-normativa-y-migraciones.md) | Esquema de la normativa y migraciones | Aceptado | 2026-12-26 |
