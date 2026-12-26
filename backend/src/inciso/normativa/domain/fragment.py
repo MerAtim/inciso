@@ -174,6 +174,12 @@ def split_provision(provision: Provision, max_chars: int) -> list[tuple[tuple[st
     return parts
 
 
+def embedding_text(headings: Sequence[str], text: str) -> str:
+    """Texto que se convierte en vector: los títulos del capítulo delante del texto. Suelen
+    nombrar el tema que el artículo no repite, como "COMPROBANTES CLASE C" (ADR-0008)."""
+    return "\n".join([*headings, text])
+
+
 def build_fragments(
     norm: NormReference,
     provisions: Sequence[Provision],
