@@ -10,10 +10,9 @@ from inciso.normativa.infrastructure.argentina_gob_source import (
     BASE_URL,
     MAX_CONTENT_BYTES,
     ArgentinaGobNormSource,
-    extract_text,
-    last_amendment,
     norm_url,
 )
+from inciso.normativa.infrastructure.infoleg_text import extract_text, last_amendment
 from tests.normativa_pages import RG_4290, RG_4291, ROBOTS_ALLOWING, page
 
 pytestmark = pytest.mark.anyio
