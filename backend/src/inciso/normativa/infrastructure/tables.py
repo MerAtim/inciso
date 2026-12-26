@@ -36,12 +36,15 @@ norms = Table(
     Column("source_url", Text, nullable=False),
     Column("retrieved_at", DateTime(timezone=True), nullable=False),
     Column("text_sha256", String(64), nullable=False),
+    # Huella de los fragmentos: si no cambió, la reingesta no toca la norma ni sus vectores.
+    Column("fragments_sha256", String(64), nullable=False),
     Column("last_amendment_norm", String(40), nullable=True),
     Column("last_amendment_published_on", Date, nullable=True),
     Column("ingested_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
     CheckConstraint("number > 0 AND portal_id > 0", name="ids_positive"),
     CheckConstraint("year BETWEEN 1900 AND 2100", name="year_plausible"),
     CheckConstraint(f"text_sha256 ~ '{SHA256_HEX}'", name="text_sha256_hex"),
+    CheckConstraint(f"fragments_sha256 ~ '{SHA256_HEX}'", name="fragments_sha256_hex"),
     CheckConstraint(
         "(last_amendment_norm IS NULL) = (last_amendment_published_on IS NULL)",
         name="last_amendment_complete",

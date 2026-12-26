@@ -39,6 +39,7 @@ uv sync
 uv run alembic upgrade head              # crea las tablas (ADR-0007)
 uv run python -m inciso.dev_server       # http://127.0.0.1:8000/api/docs
 uv run python -m inciso.download_corpus  # normativa en data/corpus (unos 40 s)
+uv run python -m inciso.ingest_corpus --from-dir ../data/corpus   # la divide y la guarda en la base
 ```
 
 La descarga respeta el `robots.txt` de argentina.gob.ar y espera 10 segundos entre pedidos. Las normas del corpus están en [corpus.toml](backend/src/inciso/normativa/corpus.toml); la fuente y sus condiciones de uso, en el [ADR-0006](docs/adr/0006-fuente-y-corpus-inicial-de-la-normativa.md).

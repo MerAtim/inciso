@@ -7,6 +7,7 @@ from inciso.normativa.domain.fragment import (
     Paragraph,
     Provision,
     build_fragments,
+    fragments_sha256,
     split_provision,
 )
 from inciso.normativa.domain.norm import Amendment
@@ -165,3 +166,33 @@ def test_citation_names_incisos_and_points(incisos: tuple[str, ...], expected: s
     )
 
     assert fragment.citation == expected
+
+
+def _fragment(text: str = "ARTÍCULO 1°.- Texto.", provision: str = "Artículo 1°") -> Fragment:
+    return Fragment(
+        norm=RG_4291,
+        position=0,
+        provision=provision,
+        annex=None,
+        incisos=(),
+        headings=("TÍTULO I",),
+        text=text,
+        amendments=(Amendment(norm="RG 5893/2026", published_on=date(2026, 8, 31)),),
+    )
+
+
+def test_fragments_sha256_is_stable() -> None:
+    assert fragments_sha256([_fragment()]) == fragments_sha256([_fragment()])
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [_fragment(text="ARTÍCULO 1°.- Otro texto."), _fragment(provision="Artículo 2°")],
+    ids=["texto", "cita"],
+)
+def test_fragments_sha256_changes_with_text_or_citation(changed: Fragment) -> None:
+    assert fragments_sha256([changed]) != fragments_sha256([_fragment()])
+
+
+def test_fragment_text_sha256_hashes_only_the_text() -> None:
+    assert _fragment().text_sha256 == _fragment(provision="Artículo 9°").text_sha256

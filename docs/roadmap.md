@@ -19,6 +19,7 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 * [x] Descarga reproducible con la URL oficial y la fecha de cada norma
 * [x] División en fragmentos que respeta la estructura (artículo, inciso), con tests
 * [x] Modelo de datos: norma, fragmento, vector y modelo con que se calculó (migraciones con Alembic, ADR-0007)
+* [x] Comando de ingesta que descarga, divide y guarda, sin duplicar lo que no cambió
 
 ## Fase 2: búsqueda y evaluación de la recuperación (ADR-0005)
 * [ ] Puerto `EmbeddingModel` y adaptador de Ollama; elegir el modelo midiendo (ADR propio)
@@ -69,12 +70,16 @@ Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son 
 
 **Terminado cuando:** `main` acepta cambios solo por PR con CI en verde y un comando descarga el corpus inicial igual cada vez.
 
+**Cierre (2026-12-25):** salió todo salvo el tablero de GitHub Projects, que espera el permiso `project` de `gh` (issue #1); los sprints se siguen como milestones.
+
 ### Sprint 2: normas en la base
 * Modelo de datos con Alembic: norma, fragmento, vector y modelo con que se calculó
 * División en fragmentos por artículo e inciso, con tests sobre normas reales
 * Comando de ingesta que descarga, divide y guarda
 
 **Terminado cuando:** la ingesta deja el corpus en la base y correrla dos veces no duplica nada.
+
+**Cierre (2026-12-26):** salió completo. 4 normas y 287 fragmentos; la segunda ingesta da "sin cambios" y conserva los vectores. Una norma ya guardada solo se reescribe si cambian sus fragmentos.
 
 ### Sprint 3: modelo de vectores
 * Set de evaluación versionado: preguntas con la norma y el artículo que las responden, y preguntas sin respuesta

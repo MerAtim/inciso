@@ -42,6 +42,7 @@ async def _norm(connection: AsyncConnection) -> int:
             source_url="https://www.argentina.gob.ar/normativa/nacional/norma-313088/actualizacion",
             retrieved_at=datetime(2026, 12, 25, tzinfo=UTC),
             text_sha256=SHA,
+            fragments_sha256=SHA,
         )
         .returning(norms.c.id)
     )

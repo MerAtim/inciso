@@ -5,6 +5,8 @@ incisos y cada parte repite el encabezado del artículo, para que ningún fragme
 el contexto que le da sentido.
 """
 
+import hashlib
+import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -47,6 +49,10 @@ class Fragment:
     headings: tuple[str, ...]
     text: str
     amendments: tuple[Amendment, ...]
+
+    @property
+    def text_sha256(self) -> str:
+        return hashlib.sha256(self.text.encode("utf-8")).hexdigest()
 
     @property
     def citation(self) -> str:
@@ -190,3 +196,28 @@ def build_fragments(
                 )
             )
     return fragments
+
+
+def fragments_sha256(fragments: Sequence[Fragment]) -> str:
+    """Huella de una lista de fragmentos: cambia si cambia el texto o cualquier dato de la cita.
+
+    Sirve para saber si hay que reemplazar los fragmentos de una norma ya guardada, aunque su
+    texto sea el mismo (por ejemplo, porque mejoró la forma de dividirla).
+    """
+    canonical = [
+        {
+            "position": fragment.position,
+            "provision": fragment.provision,
+            "annex": fragment.annex,
+            "incisos": list(fragment.incisos),
+            "headings": list(fragment.headings),
+            "text": fragment.text,
+            "amendments": [
+                [amendment.norm, amendment.published_on.isoformat()]
+                for amendment in fragment.amendments
+            ],
+        }
+        for fragment in fragments
+    ]
+    serialized = json.dumps(canonical, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
