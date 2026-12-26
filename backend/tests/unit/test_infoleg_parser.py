@@ -1,12 +1,14 @@
 """El HTML de estos tests copia la forma de las páginas reales de InfoLEG en sus dos formatos:
 párrafos separados por <br> (RG 4291) y párrafos <p> con el artículo en negrita (RG 1415)."""
 
-from datetime import date
+from datetime import UTC, date, datetime
 
 import pytest
 
-from inciso.normativa.domain.norm import Amendment
-from inciso.normativa.infrastructure.infoleg_parser import parse_provisions
+from inciso.normativa.application.download_corpus import NormSourceError
+from inciso.normativa.domain.norm import Amendment, DownloadedNorm
+from inciso.normativa.infrastructure.infoleg_parser import InfolegProvisionParser, parse_provisions
+from tests.normativa_pages import RG_4291
 
 FOOTER = '<div class="acerca">Acerca de esta norma</div><p>Términos y condiciones</p>'
 
@@ -121,3 +123,23 @@ def test_p_format_ignores_history_and_the_final_index() -> None:
 def test_rejects_a_page_without_a_norm_body() -> None:
     with pytest.raises(ValueError, match="cuerpo"):
         parse_provisions("<html><body>Otra cosa</body></html>")
+
+
+def _downloaded(content: str) -> DownloadedNorm:
+    return DownloadedNorm(
+        reference=RG_4291,
+        source_url="https://example.test",
+        retrieved_at=datetime(2026, 12, 25, tzinfo=UTC),
+        content=content.encode(),
+        text="",
+        last_amendment=None,
+    )
+
+
+def test_adapter_parses_a_downloaded_norm() -> None:
+    assert InfolegProvisionParser().parse(_downloaded(BR_FORMAT))
+
+
+def test_adapter_reports_unreadable_pages_with_the_norm_name() -> None:
+    with pytest.raises(NormSourceError, match="RG 4291/2018: La página no tiene el cuerpo"):
+        InfolegProvisionParser().parse(_downloaded("<html>sin cuerpo</html>"))

@@ -13,8 +13,9 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from inciso.normativa.application.download_corpus import NormSourceError
 from inciso.normativa.domain.fragment import Paragraph, Provision
-from inciso.normativa.domain.norm import Amendment
+from inciso.normativa.domain.norm import Amendment, DownloadedNorm
 from inciso.normativa.infrastructure.infoleg_text import amendments_in
 
 BODY_START = "infoleg-norma-body"
@@ -230,3 +231,14 @@ def parse_provisions(page: str) -> list[Provision]:
             builder.add(text)
     builder.flush()
     return builder.provisions
+
+
+class InfolegProvisionParser:
+    """Adaptador del puerto ProvisionParser para el texto actualizado de InfoLEG."""
+
+    def parse(self, norm: DownloadedNorm) -> list[Provision]:
+        try:
+            return parse_provisions(norm.content.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError) as exc:
+            msg = f"{norm.reference.short_name}: {exc}"
+            raise NormSourceError(msg) from exc

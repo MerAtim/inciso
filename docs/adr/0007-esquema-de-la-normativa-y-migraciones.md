@@ -23,6 +23,7 @@ La ingesta (fase 1) tiene que guardar cada norma, sus fragmentos y, desde el spr
 
 * Las reglas de los datos se validan también en la base, con restricciones `CHECK`: huellas SHA-256 en hexadecimal, posiciones no negativas, texto no vacío, última modificatoria completa (norma y fecha juntas) y vector con la dimensión que declara.
 * Borrar una norma borra sus fragmentos y sus vectores (`ON DELETE CASCADE`): un fragmento no tiene sentido sin su norma.
+* Cada norma guarda la huella SHA-256 de su texto y la de sus fragmentos (migración `0002`). La ingesta compara la de los fragmentos: si no cambió, no reescribe la norma y sus vectores se conservan; si cambió (porque cambió el texto o la forma de dividirlo), reemplaza los fragmentos y los vectores viejos se borran en cascada.
 * Las modificatorias de un fragmento se guardan como lista JSON: se muestran junto a la cita, no se consultan por sus partes, y una tabla propia no aportaría nada.
 
 ### Vectores sin dimensión fija
