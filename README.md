@@ -50,6 +50,14 @@ Chequeos (los mismos que corre la CI):
 scripts/check-backend.sh all              # formato, estilo, tipos, capas y tests
 ```
 
+Los tests de integración corren contra la base y Ollama locales; la CI corre los de la base. Los de Ollama se activan con su variable y necesitan el modelo descargado:
+
+```bash
+ollama pull bge-m3
+cd backend
+INCISO_OLLAMA_URL=http://127.0.0.1:11434 uv run pytest -m integration
+```
+
 ## Convenciones
 
 * Commits: Conventional Commits con la descripción en español. Se validan con un hook local y en la CI.
