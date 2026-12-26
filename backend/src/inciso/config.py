@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     database_url: SecretStr
     # 127.0.0.1 y no localhost: en Windows, localhost resuelve primero a IPv6.
     ollama_url: HttpUrl = HttpUrl("http://127.0.0.1:11434")
+    # El modelo de vectores elegido midiendo (ADR-0008). Cambiarlo obliga a recalcular.
+    embedding_model: str = "qwen3-embedding:0.6b"
 
     @field_validator("database_url")
     @classmethod
