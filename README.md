@@ -66,6 +66,12 @@ Para comparar modelos de vectores con el set de evaluación ([ADR-0008](docs/adr
 uv run python -m inciso.compare_embeddings --model qwen3-embedding:0.6b --model bge-m3 --details ../data/detalle.json
 ```
 
+Para medir la búsqueda contra la base, en sus tres modos: solo vectores, solo palabras e híbrida ([ADR-0009](docs/adr/0009-busqueda-hibrida.md)). Necesita los vectores del corpus y Ollama corriendo:
+
+```bash
+uv run python -m inciso.evaluate_search --details ../data/busqueda.json
+```
+
 ## Convenciones
 
 * Commits: Conventional Commits con la descripción en español. Se validan con un hook local y en la CI.

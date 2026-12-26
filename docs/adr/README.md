@@ -10,3 +10,4 @@
 | [0006](0006-fuente-y-corpus-inicial-de-la-normativa.md) | Fuente y corpus inicial de la normativa | Aceptado | 2026-12-25 |
 | [0007](0007-esquema-de-la-normativa-y-migraciones.md) | Esquema de la normativa y migraciones | Aceptado | 2026-12-26 |
 | [0008](0008-modelo-de-vectores.md) | Modelo de vectores | Aceptado | 2026-12-26 |
+| [0009](0009-busqueda-hibrida.md) | Búsqueda híbrida | Aceptado | 2026-12-26 |
