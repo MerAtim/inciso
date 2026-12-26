@@ -25,7 +25,7 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 * [x] Puerto `EmbeddingModel` y adaptador de Ollama; elegir el modelo midiendo (ADR-0008)
 * [x] Búsqueda híbrida: vectores más palabras, con filtro por vigencia
 * [x] Set de evaluación versionado: preguntas con la norma y el artículo que las responden, y preguntas sin respuesta en el corpus
-* [ ] Evaluación de la recuperación en la CI con vectores precalculados y un mínimo que corta
+* [x] Evaluación de la recuperación en la CI con vectores precalculados y un mínimo que corta
 
 ## Fase 3: respuestas con citas
 * [ ] Puerto `LanguageModel` y adaptador de Ollama; elegir el modelo midiendo
