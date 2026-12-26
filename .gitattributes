@@ -11,3 +11,6 @@
 *.ico binary
 *.webp binary
 *.pdf binary
+
+# El fixture de la evaluación es generado (inciso.export_fixture): sin diff línea por línea.
+backend/evaluation/fixture.json -diff linguist-generated

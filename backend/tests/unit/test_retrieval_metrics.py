@@ -1,6 +1,6 @@
 import pytest
 
-from inciso.evaluation.domain.metrics import QuestionResult, summarize
+from inciso.evaluation.domain.metrics import Minimum, QuestionResult, shortfalls, summarize
 from inciso.evaluation.domain.question import QuestionKind
 from tests.evaluation_fakes import key, question
 
@@ -47,3 +47,30 @@ def test_summarizes_each_kind() -> None:
     assert unanswerable.kind is QuestionKind.UNANSWERABLE
     assert (unanswerable.hit_at_1, unanswerable.hit_at_k, unanswerable.mrr) == (None, None, None)
     assert unanswerable.top_score == pytest.approx(0.3)
+
+
+def test_meeting_the_minimum_has_no_shortfalls() -> None:
+    results = [
+        _result(("Artículo 1°",), ("Artículo 1°",)),
+        _result(("Artículo 2°",), ("Artículo 1°", "Artículo 2°")),
+        _result((), ("Artículo 1°",)),  # sin respuesta: no cuenta
+    ]
+
+    assert shortfalls(results, Minimum(hit_at_k=1.0, mrr=0.75), k=2) == []
+
+
+def test_each_metric_below_the_minimum_is_explained() -> None:
+    results = [_result(("Artículo 2°",), ("Artículo 1°", "Artículo 2°"))]
+
+    problems = shortfalls(results, Minimum(hit_at_k=1.0, mrr=0.9), k=1)
+
+    assert problems == [
+        "Acierto @1 de 0%, debajo del mínimo de 100%",
+        "MRR de 0.50, debajo del mínimo de 0.90",
+    ]
+
+
+def test_without_answerable_questions_there_is_nothing_to_measure() -> None:
+    problems = shortfalls([_result((), ("Artículo 1°",))], Minimum(0.5, 0.5), k=5)
+
+    assert problems == ["No hay preguntas con respuesta para medir"]
