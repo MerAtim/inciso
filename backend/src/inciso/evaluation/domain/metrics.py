@@ -69,3 +69,28 @@ def summarize(results: Sequence[QuestionResult], *, k: int) -> list[KindSummary]
 def _reciprocal_rank(result: QuestionResult) -> float:
     rank = result.first_hit
     return 0.0 if rank is None else 1 / rank
+
+
+@dataclass(frozen=True, slots=True)
+class Minimum:
+    """Lo mínimo que tiene que lograr la búsqueda sobre las preguntas con respuesta."""
+
+    hit_at_k: float
+    mrr: float
+
+
+def shortfalls(results: Sequence[QuestionResult], minimum: Minimum, *, k: int) -> list[str]:
+    """Qué métricas quedaron debajo del mínimo, explicadas; vacía si cumple."""
+    answerable = [r for r in results if r.question.kind is not QuestionKind.UNANSWERABLE]
+    if not answerable:
+        return ["No hay preguntas con respuesta para medir"]
+    hit_at_k = fmean(r.hit_at(k) for r in answerable)
+    mrr = fmean(_reciprocal_rank(r) for r in answerable)
+    problems = []
+    if hit_at_k < minimum.hit_at_k:
+        problems.append(
+            f"Acierto @{k} de {hit_at_k:.0%}, debajo del mínimo de {minimum.hit_at_k:.0%}"
+        )
+    if mrr < minimum.mrr:
+        problems.append(f"MRR de {mrr:.2f}, debajo del mínimo de {minimum.mrr:.2f}")
+    return problems

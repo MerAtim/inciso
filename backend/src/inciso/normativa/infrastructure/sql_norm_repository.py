@@ -28,7 +28,7 @@ def _norm_values(parsed: ParsedNorm) -> dict[str, object]:
     }
 
 
-def _fragment_values(norm_id: int, fragment: Fragment) -> dict[str, object]:
+def fragment_values(norm_id: int, fragment: Fragment) -> dict[str, object]:
     return {
         "norm_id": norm_id,
         "position": fragment.position,
@@ -87,6 +87,6 @@ class SqlAlchemyNormRepository:
             await connection.execute(delete(fragments).where(fragments.c.norm_id == norm_id))
             outcome = IngestOutcome.UPDATED
         await connection.execute(
-            insert(fragments), [_fragment_values(norm_id, f) for f in parsed.fragments]
+            insert(fragments), [fragment_values(norm_id, f) for f in parsed.fragments]
         )
         return IngestResult(reference.short_name, outcome, len(parsed.fragments))
