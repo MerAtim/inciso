@@ -8,8 +8,10 @@ import pytest
 from inciso.normativa.application.embedding_model import EmbeddingError, EmbeddingModel
 from inciso.normativa.infrastructure.ollama_embedding_model import (
     EMBED_PATH,
+    KNOWN_PREFIXES,
     OllamaEmbeddingModel,
     Prefixes,
+    prefixes_for,
 )
 
 pytestmark = pytest.mark.anyio
@@ -184,3 +186,14 @@ async def test_rejects_vectors_of_different_dimensions_across_batches() -> None:
 
     with pytest.raises(EmbeddingError, match="dimensiones distintas"):
         await _model(handler, batch_size=2).embed_documents(["a", "b", "c"])
+
+
+def test_knows_the_prefixes_of_a_model_with_or_without_its_tag() -> None:
+    assert prefixes_for("embeddinggemma") == KNOWN_PREFIXES["embeddinggemma"]
+    assert prefixes_for("qwen3-embedding:0.6b").query.startswith("Instruct: ")
+    assert prefixes_for("bge-m3:latest") == Prefixes()
+
+
+def test_an_unknown_model_needs_its_prefixes_first() -> None:
+    with pytest.raises(ValueError, match="KNOWN_PREFIXES"):
+        prefixes_for("modelo-nuevo")

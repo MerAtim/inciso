@@ -99,13 +99,15 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "Capas de cada módulo: api e infraestructura dependen de aplicación, nunca al revés"
 type = "layers"
-containers = ["inciso.health", "inciso.normativa"]
+containers = ["inciso.evaluation", "inciso.health", "inciso.normativa"]
 layers = ["(api) | (infrastructure)", "application", "(domain)"]
 
 [[tool.importlinter.contracts]]
 name = "Aplicación y dominio no dependen de frameworks, infraestructura ni clientes de modelos"
 type = "forbidden"
 source_modules = [
+    "inciso.evaluation.application",
+    "inciso.evaluation.domain",
     "inciso.health.application",
     "inciso.normativa.application",
     "inciso.normativa.domain",

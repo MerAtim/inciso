@@ -22,7 +22,7 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 * [x] Comando de ingesta que descarga, divide y guarda, sin duplicar lo que no cambió
 
 ## Fase 2: búsqueda y evaluación de la recuperación (ADR-0005)
-* [ ] Puerto `EmbeddingModel` y adaptador de Ollama; elegir el modelo midiendo (ADR propio)
+* [x] Puerto `EmbeddingModel` y adaptador de Ollama; elegir el modelo midiendo (ADR-0008)
 * [ ] Búsqueda híbrida: vectores más palabras, con filtro por vigencia
 * [x] Set de evaluación versionado: preguntas con la norma y el artículo que las responden, y preguntas sin respuesta en el corpus
 * [ ] Evaluación de la recuperación en la CI con vectores precalculados y un mínimo que corta
@@ -87,6 +87,8 @@ Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son 
 * Comparar al menos dos modelos con el set y registrar la elección en un ADR
 
 **Terminado cuando:** hay un ADR con la elección del modelo y los números que la justifican.
+
+**Cierre (2026-12-26):** salió completo. Se compararon bge-m3, embeddinggemma y qwen3-embedding:0.6b con 43 preguntas; quedó qwen3 por la separación entre preguntas con y sin respuesta (ADR-0008). Los tres fallan en las mismas preguntas, por vocabulario ("monotributista" contra "Régimen Simplificado") y por dos artículos modificatorios que se parecen a todo: queda para la búsqueda híbrida del sprint 4.
 
 ### Sprint 4: búsqueda
 * Búsqueda híbrida (vectores más palabras) con filtro por vigencia

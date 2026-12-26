@@ -9,10 +9,11 @@ from pathlib import Path
 
 import pytest
 
+from inciso.evaluation.infrastructure.question_file import load_questions
 from inciso.normativa.domain.fragment import DEFAULT_MAX_CHARS, Provision, build_fragments
 from inciso.normativa.infrastructure.corpus_manifest import load_manifest
 from inciso.normativa.infrastructure.infoleg_parser import parse_provisions
-from tests.evaluation_set import questions
+from tests.evaluation_fakes import EVALUATION_SET
 
 CORPUS = Path(__file__).resolve().parents[3] / "data" / "corpus"
 REFERENCES = {reference.number: reference for reference in load_manifest()}
@@ -87,10 +88,10 @@ def test_evaluation_set_cites_provisions_that_exist() -> None:
     }
 
     missing = [
-        (question["id"], expected["provision"])
-        for question in questions()
-        for expected in question["expected"]
-        if (expected.get("annex"), expected["provision"]) not in provisions[expected["norm"]]
+        (question.id, key.provision)
+        for question in load_questions(EVALUATION_SET)
+        for key in question.expected
+        if (key.annex, key.provision) not in provisions[key.norm]
     ]
 
     assert missing == []
