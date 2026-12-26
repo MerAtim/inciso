@@ -36,5 +36,5 @@ Opción B, con estas reglas:
 
 ## Supuestos y datos faltantes
 
-* El umbral de relevancia y el mínimo de la CI se fijan con las primeras mediciones de la fase 2.
+* El umbral de relevancia y el mínimo de la CI se fijan con las primeras mediciones de la fase 2. El mínimo de la CI quedó fijado en el sprint 4: acierto @5 de 80% y MRR de 0,70 en las preguntas con respuesta, con la búsqueda híbrida (ADR-0009). Lo mide `inciso.check_retrieval` con el fixture `backend/evaluation/fixture.json`.
 * Falta confirmar las condiciones de reutilización de los textos de la fuente oficial antes de publicar el corpus o una demo.

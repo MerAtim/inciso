@@ -28,7 +28,7 @@ Opción C. Reglas de uso:
 * Se descarga solo la página `/normativa/nacional/norma-<id>/actualizacion` de cada norma. No se descargan PDF ni archivos de `/sites/default/files/infoleg/`, que el `robots.txt` excluye.
 * Un pedido cada 10 segundos como mínimo, con un `User-Agent` que identifica al proyecto, con timeout y sin reintentos agresivos.
 * Cada norma guarda su URL, la fecha de descarga, la última modificatoria incorporada y una huella SHA-256 de su texto (no del HTML, que trae partes que cambian en cada pedido), para saber si la norma cambió entre dos descargas. Cada respuesta enlaza a la página de la norma en argentina.gob.ar, como pide la licencia (atribución), y aclara que el texto oficial es el del Boletín Oficial.
-* Los textos descargados no se suben al repositorio: se descargan de forma reproducible. Si la CI necesita fragmentos para la evaluación (ADR-0005), se decide en su sprint, respetando la atribución.
+* Los textos descargados no se suben al repositorio: se descargan de forma reproducible. La única excepción es el fixture de la evaluación (`backend/evaluation/fixture.json`, actualizado el 2026-12-26): los fragmentos con sus vectores, para que la CI mida la búsqueda sin descargar la normativa (ADR-0005). La licencia CC BY 4.0 permite reproducirlos con atribución, y el archivo la lleva en su campo `attribution`, con el enlace a la fuente y a la licencia.
 * La Biblioteca de ARCA queda solo como referencia de consulta manual, para cruzar dudas, nunca como fuente automatizada.
 
 ### Corpus inicial

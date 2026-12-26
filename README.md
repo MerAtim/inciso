@@ -72,6 +72,15 @@ Para medir la búsqueda contra la base, en sus tres modos: solo vectores, solo p
 uv run python -m inciso.evaluate_search --details ../data/busqueda.json
 ```
 
+La CI mide la búsqueda con un fixture: los fragmentos del corpus con sus vectores y los de las preguntas, en `backend/evaluation/fixture.json`. Lo carga en la base y falla si la búsqueda híbrida baja del mínimo, sin Ollama ni descarga. Hay que regenerarlo cuando cambian el corpus, el modelo o las preguntas:
+
+```bash
+uv run python -m inciso.export_fixture    # base con corpus y vectores, y Ollama
+uv run python -m inciso.check_retrieval   # el chequeo de la CI, también en scripts/check-backend.sh retrieval
+```
+
+Los textos del fixture provienen de argentina.gob.ar, bajo la licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es); la atribución va dentro del archivo.
+
 ## Convenciones
 
 * Commits: Conventional Commits con la descripción en español. Se validan con un hook local y en la CI.
