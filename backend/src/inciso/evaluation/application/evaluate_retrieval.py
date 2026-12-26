@@ -13,7 +13,7 @@ from inciso.evaluation.domain.metrics import QuestionResult
 from inciso.evaluation.domain.question import ProvisionKey, Question
 from inciso.normativa.application.embedding_model import EmbeddingModel
 from inciso.normativa.domain.embedding import Embedding
-from inciso.normativa.domain.fragment import Fragment
+from inciso.normativa.domain.fragment import Fragment, embedding_text
 
 type DocumentText = Callable[[Fragment], str]
 DEFAULT_DEPTH = 10
@@ -24,9 +24,8 @@ def text_only(fragment: Fragment) -> str:
 
 
 def with_headings(fragment: Fragment) -> str:
-    """Los títulos del capítulo delante del texto: suelen nombrar el tema que el artículo
-    no repite, como "COMPROBANTES CLASE C"."""
-    return "\n".join([*fragment.headings, fragment.text])
+    """El mismo texto que se vectoriza en la base, para medir lo que se usa de verdad."""
+    return embedding_text(fragment.headings, fragment.text)
 
 
 @dataclass(frozen=True, slots=True)
