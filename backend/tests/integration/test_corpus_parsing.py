@@ -56,6 +56,15 @@ def test_rg_1415_lacks_title_iii_and_annex_vi_repealed_by_rg_4597() -> None:
     assert "Anexo VI" not in {provision.annex for provision in provisions}
 
 
+def test_rg_1415_chapters_with_letters_are_headings() -> None:
+    provisions = _provisions(1415)
+    articles = {p.label: p for p in provisions if p.annex is None}
+
+    assert not [p.label for p in provisions if "\nCAPITULO" in f"\n{p.text}"]
+    assert articles["Artículo 7°"].headings[-1].startswith("CAPITULO D - ")
+    assert not [h for p in provisions for h in p.headings if "Denominación" in h]
+
+
 def test_rg_4291_article_8_lists_its_incisos() -> None:
     article = next(p for p in _provisions(4291) if p.label == "Artículo 8°")
 

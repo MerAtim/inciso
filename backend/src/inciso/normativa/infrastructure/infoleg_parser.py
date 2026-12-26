@@ -34,7 +34,8 @@ _ARTICLE = re.compile(
     r"(?P<suffix>bis|ter|quater|quinquies)?\s*\.?\s*[-\u2014\u2013]+"
 )
 _TITLE = re.compile(r"^T[ÍI]TULO\s+[IVXLC\d]+\b")
-_CHAPTER = re.compile(r"^CAP[ÍI]TULO\s+[IVXLC\d]+\b")
+# La RG 1415 numera sus capítulos con letras: "CAPITULO D - EXCEPCION A LA ...".
+_CHAPTER = re.compile(r"^CAP[ÍI]TULO\s+(?:[IVXLC\d]+|[A-Z])\b")
 _LETTER_SECTION = re.compile(r"^[A-Z]\s?(?:-|\.)\s+\S")
 _DASH_HEADING = re.compile(r"^-\s+\S")
 _ANNEX = re.compile(r"^ANEXO\s+(?P<name>[IVXLC]+|[A-Z]|\d+)\b")
@@ -157,12 +158,14 @@ def _next_content(blocks: Sequence[str], index: int) -> str | None:
 
 def _heading_level(text: str, blocks: Sequence[str], index: int) -> int | None:
     """Nivel del encabezado que es el bloque, o None si es contenido."""
-    if len(text) > MAX_HEADING_CHARS:
-        return None
+    # TÍTULO y CAPÍTULO son marcas explícitas: valen aunque el nombre sea largo.
     if _TITLE.match(text):
         return _TITLE_LEVEL
     if _CHAPTER.match(text):
         return _CHAPTER_LEVEL
+    # La nota de modificación no cuenta para el largo: "B - (Capítulo derogado por ...)".
+    if len(_without_note(text)) > MAX_HEADING_CHARS:
+        return None
     if _LETTER_SECTION.match(text):
         return _SECTION_LEVEL
     if _DASH_HEADING.match(text):
@@ -173,6 +176,17 @@ def _heading_level(text: str, blocks: Sequence[str], index: int) -> int | None:
         if following is not None and _ARTICLE.match(following):
             return _DASH_LEVEL
     return None
+
+
+def _without_note(text: str) -> str:
+    """Saca la nota de modificación pegada al final de un encabezado:
+    "CAPITULO B - REMITOS . (Denominación del capítulo sustituido por ...)"."""
+    start = text.find(" (")
+    while start >= 0:
+        if _is_note(text[start + 1 :]):
+            return text[:start].rstrip(" .-")
+        start = text.find(" (", start + 1)
+    return text
 
 
 def _is_bare_heading(text: str) -> bool:
@@ -225,7 +239,7 @@ def parse_provisions(page: str) -> list[Provision]:
             if level == _SECTION_LEVEL and builder.annex is not None:
                 builder.start(text)  # en un anexo, cada sección es una unidad
             else:
-                builder.set_heading(level, text)
+                builder.set_heading(level, _without_note(text))
                 expects_name = _is_bare_heading(text)
         elif builder.label is not None:  # antes del primer artículo es preámbulo
             builder.add(text)
