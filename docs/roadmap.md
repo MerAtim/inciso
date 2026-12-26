@@ -97,6 +97,8 @@ Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son 
 
 **Terminado cuando:** un PR que empeora la búsqueda por debajo del mínimo falla en la CI.
 
+**Cierre (2026-12-26):** salió completo. Los fragmentos derogados quedan fuera de la búsqueda, y la búsqueda híbrida combina vectores y palabras con RRF. El ranking por palabras de PostgreSQL empeoraba la búsqueda; con BM25 escrito en SQL quedó pareja con solo vectores: 86% de acierto @5 y 0,75 de MRR (ADR-0009). La CI la mide en cada PR con un fixture del corpus, con atribución CC BY 4.0, y corta bajo 80% @5 o 0,70 de MRR. Queda abierto el vocabulario ("monotributista" contra "Régimen Simplificado"): un glosario o un modelo que reordene, a medir más adelante.
+
 ### Sprint 5: respuestas con citas
 * Puerto `LanguageModel` y adaptador de Ollama; elegir el modelo midiendo
 * Respuesta con citas verificadas en código y "no encontré" cuando no hay fragmento relevante
