@@ -13,7 +13,6 @@ import json
 import logging
 import sys
 from collections.abc import Sequence
-from dataclasses import asdict
 from pathlib import Path
 
 import httpx2
@@ -26,9 +25,9 @@ from inciso.evaluation.application.evaluate_retrieval import (
     text_only,
     with_headings,
 )
-from inciso.evaluation.domain.metrics import KindSummary, summarize
 from inciso.evaluation.domain.question import Question
 from inciso.evaluation.infrastructure.question_file import load_questions
+from inciso.evaluation.infrastructure.retrieval_report import metrics_table, question_details
 from inciso.normativa.application.download_corpus import NormSource, NormSourceError
 from inciso.normativa.application.embedding_model import EmbeddingError, EmbeddingModel
 from inciso.normativa.application.ingest_corpus import ProvisionParser
@@ -79,12 +78,7 @@ async def compare(
 
 def report(runs: Sequence[RetrievalRun], *, k: int) -> str:
     """Tabla en Markdown, lista para copiar en el ADR."""
-    lines = [
-        f"| Modelo | Tipo | Preguntas | Acierto @1 | Acierto @{k} | MRR | Parecido del 1.° |",
-        "|---|---|---|---|---|---|---|",
-    ]
-    for run in runs:
-        lines.extend(_row(run.model, summary) for summary in summarize(run.results, k=k))
+    lines = [metrics_table([(run.model, run.results) for run in runs], k=k, label="Modelo")]
     lines.append("")
     lines.append("| Modelo | Vectores del corpus (s) | Preguntas (s) |")
     lines.append("|---|---|---|")
@@ -94,35 +88,9 @@ def report(runs: Sequence[RetrievalRun], *, k: int) -> str:
     return "\n".join(lines)
 
 
-def _row(model: str, summary: KindSummary) -> str:
-    def share(value: float | None) -> str:
-        return "" if value is None else f"{value:.0%}"
-
-    mrr = "" if summary.mrr is None else f"{summary.mrr:.2f}"
-    return (
-        f"| {model} | {summary.kind} | {summary.questions} | {share(summary.hit_at_1)}"
-        f" | {share(summary.hit_at_k)} | {mrr} | {summary.top_score:.3f} |"
-    )
-
-
 def details(runs: Sequence[RetrievalRun], *, k: int) -> dict[str, list[dict[str, object]]]:
-    """Por modelo, cada pregunta con el puesto de su respuesta, el parecido del primer
-    resultado y los primeros k encontrados: sirve para ver dónde falla cada uno."""
-    return {
-        run.model: [
-            {
-                "id": result.question.id,
-                "kind": result.question.kind,
-                "question": result.question.text,
-                "first_hit": result.first_hit,
-                "top_score": round(result.top_score, 4),
-                "expected": [asdict(key) for key in result.question.expected],
-                "found": [asdict(key) for key in result.ranking[:k]],
-            }
-            for result in run.results
-        ]
-        for run in runs
-    }
+    """Por modelo, el detalle de cada pregunta."""
+    return {run.model: question_details(run.results, k=k) for run in runs}
 
 
 async def run(
