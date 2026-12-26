@@ -7,7 +7,11 @@ import pytest
 
 from inciso.normativa.application.download_corpus import NormSourceError
 from inciso.normativa.domain.norm import Amendment, DownloadedNorm
-from inciso.normativa.infrastructure.infoleg_parser import InfolegProvisionParser, parse_provisions
+from inciso.normativa.infrastructure.infoleg_parser import (
+    MAX_HEADING_CHARS,
+    InfolegProvisionParser,
+    parse_provisions,
+)
 from tests.normativa_pages import RG_4291
 
 FOOTER = '<div class="acerca">Acerca de esta norma</div><p>Términos y condiciones</p>'
@@ -118,6 +122,52 @@ def test_p_format_ignores_history_and_the_final_index() -> None:
     assert "Antecedentes normativos" not in texts
     assert "Art. 36" not in texts
     assert "OBLIGACION" not in texts
+
+
+def test_a_chapter_numbered_with_a_letter_is_a_heading() -> None:
+    page = _page(
+        "<p><strong>Art. 6. </strong>— No será de aplicación la excepción.</p>"
+        "<p>CAPITULO D - EXCEPCION A LA OBLIGACION DE REGISTRACION</p>"
+        "<p><strong>Art. 7. </strong>— Quedan exceptuados.</p>"
+    )
+
+    first, second = parse_provisions(page)
+
+    assert "CAPITULO" not in first.text
+    assert second.headings == ("CAPITULO D - EXCEPCION A LA OBLIGACION DE REGISTRACION",)
+
+
+def test_a_long_chapter_keeps_its_name_without_the_amendment_note() -> None:
+    name = "CAPITULO G - " + "AUTOIMPRESION DE DATOS " * 7
+    page = _page(
+        "<p><strong>Art. 19. </strong>— Medidas mínimas.</p>"
+        f"<p>{name}. (Denominación del capítulo sustituido por art. 1° pto. 9 de la"
+        " Resolución General N° 3666/2014 de la AFIP B.O. 4/9/2014.)</p>"
+        "<p><strong>Art. 20. </strong>— Autoimpresión.</p>"
+    )
+
+    first, second = parse_provisions(page)
+
+    assert len(name) > MAX_HEADING_CHARS
+    assert "CAPITULO" not in first.text
+    assert second.headings == (name.strip(),)
+    assert second.amendments == ()
+
+
+def test_a_repealed_section_is_not_part_of_the_previous_article() -> None:
+    note = " Agencia de Recaudación y Control Aduanero" * 4
+    page = _page(
+        "<p>ARTÍCULO 11.- Se podrá optar por el controlador fiscal.</p>"
+        "<p>B - (Capítulo derogado por art. 2° punto 3. de la Resolución General"
+        f" N° 5893/2026 de la{note} B.O. 31/08/2026.)</p>"
+        "<p>C - CONTINGENCIAS</p>"
+        "<p>ARTÍCULO 14.- Ante la falta de funcionamiento.</p>"
+    )
+
+    first, second = parse_provisions(page)
+
+    assert first.text == "ARTÍCULO 11.- Se podrá optar por el controlador fiscal."
+    assert second.headings == ("C - CONTINGENCIAS",)
 
 
 def test_rejects_a_page_without_a_norm_body() -> None:
