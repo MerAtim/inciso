@@ -132,6 +132,9 @@ jobs:
       - name: Tests con cobertura
         run: bash ../scripts/check-backend.sh tests
 
+      - name: Calidad de la búsqueda con el set de evaluación
+        run: bash ../scripts/check-backend.sh retrieval
+
       - name: Contrato OpenAPI al día
         run: |
           uv run python -m inciso.openapi /tmp/openapi.json
