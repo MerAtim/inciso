@@ -126,6 +126,9 @@ jobs:
       - name: Capas de la arquitectura
         run: bash ../scripts/check-backend.sh layers
 
+      - name: Migraciones de ida y de vuelta
+        run: bash ../scripts/check-backend.sh migrations
+
       - name: Tests con cobertura
         run: bash ../scripts/check-backend.sh tests
 
