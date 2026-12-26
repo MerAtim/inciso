@@ -1,0 +1,361 @@
+# Set de evaluación de la recuperación (ADR-0005).
+#
+# Cada pregunta indica las disposiciones que la responden. La búsqueda acierta si alguna de
+# ellas aparece entre los primeros resultados. Las preguntas "sin_respuesta" no tienen
+# respuesta en el corpus: ahí lo correcto es decir "no encontré".
+#
+# Tipos:
+# * directa: usa las palabras de la norma.
+# * parafraseada: como lo preguntaría alguien que no leyó la norma.
+# * sin_respuesta: el tema no está en el corpus.
+#
+# Criterio de las respuestas esperadas: se verificaron contra el texto actualizado
+# descargado el 2026-12-25. Si la norma cambia, este set se revisa.
+
+version = 1
+
+# RG 4291/2018: régimen de factura electrónica
+
+[[questions]]
+id = "fe-001"
+kind = "directa"
+question = "¿Qué opciones hay para pedir la autorización de emisión de facturas electrónicas?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 6°" }]
+answer = "Por el programa aplicativo RECE (ya no disponible), el WebService o el servicio Comprobantes en línea."
+
+[[questions]]
+id = "fe-002"
+kind = "parafraseada"
+question = "¿Puedo hacer facturas desde el celular?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 7°" }]
+answer = "Sí, con la aplicación Facturador Móvil, que forma parte de Comprobantes en línea."
+
+[[questions]]
+id = "fe-003"
+kind = "directa"
+question = "¿Cuántos días antes o después de la fecha de la factura puedo pedir el CAE?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 9°" }]
+answer = "Cinco días corridos antes o después; diez si es una prestación de servicios."
+
+[[questions]]
+id = "fe-004"
+kind = "parafraseada"
+question = "¿Puedo usar para las facturas electrónicas el mismo punto de venta que uso con el controlador fiscal?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 11°" }]
+answer = "No: el punto de venta de comprobantes electrónicos tiene que ser específico y distinto."
+
+[[questions]]
+id = "fe-005"
+kind = "directa"
+question = "¿Qué nivel de clave fiscal necesito para usar Comprobantes en línea?"
+expected = [
+  { norm = "RG 4291/2018", provision = "Artículo 42°" },
+  { norm = "RG 4291/2018", provision = "Artículo 6°" },
+]
+answer = "Nivel de seguridad 3 como mínimo."
+
+[[questions]]
+id = "fe-006"
+kind = "parafraseada"
+question = "Si me dieron el CAE, ¿eso quiere decir que reconocen que la venta existió?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 23°" }]
+answer = "No: el CAE solo considera los aspectos formales y no reconoce la existencia ni la legitimidad de la operación."
+
+[[questions]]
+id = "fe-007"
+kind = "directa"
+question = "¿Cómo verifico que una factura que recibí tiene un CAE válido?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 25°" }]
+answer = "Con la transacción de consulta del sitio web del organismo, que permite constatar la asignación del CAE."
+
+[[questions]]
+id = "fe-008"
+kind = "parafraseada"
+question = "¿Qué datos tiene que tener sí o sí la factura electrónica que le mando al cliente?"
+expected = [
+  { norm = "RG 4291/2018", provision = "Artículo 14°" },
+  { norm = "RG 1415/2003", provision = "Artículo 18°" },
+]
+answer = "El CAE, el código del tipo de comprobante y los demás datos del Anexo II, Apartado A, de la RG 1415."
+
+[[questions]]
+id = "fe-009"
+kind = "parafraseada"
+question = "Me llegó una factura electrónica, ¿la puedo guardar en mi propio sistema?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 22°" }]
+answer = "Sí, en un soporte independiente, en las condiciones de los artículos 26 a 28 de la RG 3685."
+
+[[questions]]
+id = "fe-010"
+kind = "directa"
+question = "¿Cuánto tiempo tengo que conservar la constancia de recibo de la solicitud del CAE hecha con el aplicativo?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 13°" }]
+answer = "Dos años."
+
+[[questions]]
+id = "fe-011"
+kind = "parafraseada"
+question = "Se cayó el sistema de factura electrónica, ¿cómo facturo mientras tanto?"
+expected = [
+  { norm = "RG 4290/2018", provision = "Artículo 16°" },
+  { norm = "RG 4291/2018", provision = "Artículo 16°" },
+]
+answer = "Con las modalidades de contingencia del Título III de la RG 4290; la primera opción es el CAEA."
+
+[[questions]]
+id = "fe-012"
+kind = "directa"
+question = "¿Qué sanciones hay si no cumplo con el régimen de factura electrónica?"
+expected = [
+  { norm = "RG 4291/2018", provision = "Artículo 24°" },
+  { norm = "RG 1415/2003", provision = "Artículo 63°" },
+]
+answer = "Las previstas en la Ley 11.683 de procedimiento tributario."
+
+# RG 4290/2018: quiénes emiten y por qué medio
+
+[[questions]]
+id = "fe-013"
+kind = "directa"
+question = "¿Quiénes están obligados a emitir comprobantes electrónicos o usar controlador fiscal?"
+expected = [{ norm = "RG 4290/2018", provision = "Artículo 6°" }]
+answer = "Responsables inscriptos, exentos y no alcanzados en IVA, y los monotributistas, por todas sus operaciones en el mercado interno."
+
+[[questions]]
+id = "fe-014"
+kind = "parafraseada"
+question = "Soy monotributista, ¿la norma de emisión de comprobantes me alcanza?"
+expected = [
+  { norm = "RG 4290/2018", provision = "Artículo 2°" },
+  { norm = "RG 4290/2018", provision = "Artículo 6°" },
+]
+answer = "Sí: los adheridos al Régimen Simplificado están comprendidos."
+
+[[questions]]
+id = "fe-015"
+kind = "directa"
+question = "¿Cuál es el código de comprobante de la Factura B?"
+expected = [{ norm = "RG 4290/2018", provision = "Artículo 3°" }]
+answer = "006."
+
+[[questions]]
+id = "fe-016"
+kind = "parafraseada"
+question = "¿Puedo usar el controlador fiscal y la factura electrónica al mismo tiempo?"
+expected = [{ norm = "RG 4290/2018", provision = "Artículo 7°" }]
+answer = "Sí, una o ambas modalidades, sin avisar; salvo los casos que deben emitir solo comprobantes electrónicos."
+
+[[questions]]
+id = "fe-017"
+kind = "parafraseada"
+question = "Se me rompió el controlador fiscal, ¿qué hago para seguir facturando?"
+expected = [{ norm = "RG 4290/2018", provision = "Artículo 15°" }]
+answer = "Emitir por la RG 4291, por CAEA (RG 5782) o por la RG 100, según las modalidades del artículo."
+
+[[questions]]
+id = "fe-018"
+kind = "directa"
+question = "¿Cuándo se considera que estoy usando los métodos de contingencia más de lo permitido?"
+expected = [{ norm = "RG 4290/2018", provision = "Artículo 18°" }]
+answer = "Cuando las irregularidades se dan durante dos meses consecutivos o tres alternados en un año calendario."
+
+[[questions]]
+id = "fe-019"
+kind = "directa"
+question = "¿Dónde consulto si detectaron inconsistencias en mi facturación?"
+expected = [
+  { norm = "RG 4290/2018", provision = "Artículo 26°" },
+  { norm = "RG 4290/2018", provision = "Artículo 19°" },
+]
+answer = "En el servicio Regímenes de Facturación y Registración (REAR/RECE/RFI), con clave fiscal nivel 2."
+
+# RG 1415/2003: régimen general de comprobantes
+
+[[questions]]
+id = "fe-020"
+kind = "parafraseada"
+question = "Soy monotributista, ¿qué letra llevan mis facturas?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 16°" }]
+answer = "La letra C."
+
+[[questions]]
+id = "fe-021"
+kind = "parafraseada"
+question = "Soy responsable inscripto y le vendo a un consumidor final, ¿hago factura A o B?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 15°" }]
+answer = "B."
+
+[[questions]]
+id = "fe-022"
+kind = "directa"
+question = "¿Con qué letra se identifica la factura de exportación?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 17°" }]
+answer = "Con la letra E."
+
+[[questions]]
+id = "fe-023"
+kind = "parafraseada"
+question = "¿Un presupuesto o un remito sirven como factura?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 10°" }]
+answer = "No: no son comprobantes válidos como factura."
+
+[[questions]]
+id = "fe-024"
+kind = "directa"
+question = "¿Qué tamaño mínimo tiene que tener una factura en papel?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 19°" }]
+answer = "Quince centímetros de ancho por veinte de largo."
+
+[[questions]]
+id = "fe-025"
+kind = "directa"
+question = "¿Hasta cuándo tengo para emitir la factura por la venta de una mercadería, y en cuánto tiempo la tengo que entregar?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 13°" }]
+answer = "Hasta el último día del mes de la entrega o puesta a disposición, lo que ocurra antes; se entrega dentro de los diez días corridos."
+
+[[questions]]
+id = "fe-026"
+kind = "parafraseada"
+question = "¿Tengo que tener a la vista algún formulario del organismo en mi negocio?"
+expected = [
+  { norm = "RG 1415/2003", provision = "Artículo 24°" },
+  { norm = "RG 1415/2003", provision = "Artículo 25°" },
+]
+answer = "Sí, el Formulario 960/D Data Fiscal, si vendés a consumidores finales."
+
+[[questions]]
+id = "fe-027"
+kind = "directa"
+question = "¿Dónde tienen que estar los comprobantes a disposición del organismo?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 60°" }]
+answer = "En el domicilio fiscal del contribuyente."
+
+[[questions]]
+id = "fe-028"
+kind = "directa"
+question = "¿Qué datos mínimos tiene que tener una factura?"
+expected = [
+  { norm = "RG 1415/2003", provision = "Artículo 18°" },
+  { norm = "RG 1415/2003", annex = "Anexo II", provision = "A - DATOS QUE DEBEN CONTENER LOS COMPROBANTES CLASE 'A', 'B', 'C' o 'E'" },
+]
+answer = "Los del Anexo II, Apartado A: datos del emisor, del comprador, de la operación y del IVA."
+
+[[questions]]
+id = "fe-029"
+kind = "parafraseada"
+question = "En una factura a consumidor final, ¿dónde va lo del IVA contenido de la ley de transparencia fiscal?"
+expected = [
+  { norm = "RG 1415/2003", annex = "Anexo II", provision = "B - UBICACION DE LOS DATOS EN EL COMPROBANTE" },
+]
+answer = "En el espacio inferior izquierdo, bajo el título Régimen de Transparencia Fiscal al Consumidor (Ley 27.743)."
+
+[[questions]]
+id = "fe-030"
+kind = "directa"
+question = "¿Quiénes están exceptuados de emitir comprobantes?"
+expected = [
+  { norm = "RG 1415/2003", provision = "Artículo 5°" },
+  { norm = "RG 1415/2003", annex = "Anexo I", provision = "A - EXCEPCIONES A LA OBLIGACIÓN DE EMISIÓN DE COMPROBANTES" },
+]
+answer = "Los sujetos del Anexo I, Apartado A, por las operaciones que allí se indican."
+
+[[questions]]
+id = "fe-031"
+kind = "directa"
+question = "¿Qué datos tiene que tener un remito?"
+expected = [
+  { norm = "RG 1415/2003", provision = "Artículo 29°" },
+  { norm = "RG 1415/2003", annex = "Anexo V", provision = "Introducción" },
+]
+answer = "Los del Anexo V."
+
+# RG 4367/2018: Factura de Crédito Electrónica MiPyMEs
+
+[[questions]]
+id = "fe-032"
+kind = "directa"
+question = "¿Qué se considera empresa grande para la factura de crédito electrónica?"
+expected = [{ norm = "RG 4367/2018", provision = "Artículo 2°" }]
+answer = "La que supera las ventas máximas de la categoría Mediana tramo 2 de su sector."
+
+[[questions]]
+id = "fe-033"
+kind = "parafraseada"
+question = "¿La factura de crédito MiPyME tiene que tener fecha de vencimiento?"
+expected = [{ norm = "RG 4367/2018", provision = "Artículo 9°" }]
+answer = "Sí, una fecha cierta de vencimiento para el pago; si es errónea, el receptor debe rechazarla."
+
+[[questions]]
+id = "fe-034"
+kind = "parafraseada"
+question = "Recibí una factura de crédito electrónica y no estoy de acuerdo, ¿cómo la rechazo?"
+expected = [
+  { norm = "RG 4367/2018", provision = "Artículo 15°" },
+  { norm = "RG 4367/2018", provision = "Artículo 16°" },
+]
+answer = "Informando el rechazo en el Registro de Facturas de Crédito Electrónicas MiPyMEs antes de que venza el plazo de aceptación tácita."
+
+[[questions]]
+id = "fe-035"
+kind = "directa"
+question = "¿Necesito domicilio fiscal electrónico para operar con facturas de crédito electrónicas?"
+expected = [{ norm = "RG 4367/2018", provision = "Artículo 13°" }]
+answer = "Sí, es obligatorio."
+
+[[questions]]
+id = "fe-036"
+kind = "parafraseada"
+question = "Hice una factura de crédito en dólares y cambió la cotización, ¿cómo ajusto la diferencia?"
+expected = [{ norm = "RG 4367/2018", provision = "Artículo 11°" }]
+answer = "Con notas de débito o crédito electrónicas MiPyMEs asociadas a la factura, después de aceptada y hasta el fin del mes de la aceptación."
+
+[[questions]]
+id = "fe-037"
+kind = "directa"
+question = "¿Qué códigos de comprobante usa la factura de crédito electrónica MiPyME?"
+expected = [{ norm = "RG 4367/2018", provision = "Artículo 3°" }]
+answer = "Los códigos 201 en adelante (FCE A, notas de débito y crédito, y sus variantes B y C)."
+
+# Sin respuesta en el corpus: lo correcto es "no encontré"
+
+[[questions]]
+id = "sr-001"
+kind = "sin_respuesta"
+question = "¿Cuáles son las categorías del monotributo y sus topes de facturación?"
+expected = []
+answer = "Está en la Ley 24.977 y sus actualizaciones, fuera del corpus."
+
+[[questions]]
+id = "sr-002"
+kind = "sin_respuesta"
+question = "¿Qué alícuota de IVA tiene la venta de pan?"
+expected = []
+answer = "Está en la Ley de IVA, fuera del corpus."
+
+[[questions]]
+id = "sr-003"
+kind = "sin_respuesta"
+question = "¿Cómo me inscribo en Ingresos Brutos en Córdoba?"
+expected = []
+answer = "Es un impuesto provincial, fuera del corpus."
+
+[[questions]]
+id = "sr-004"
+kind = "sin_respuesta"
+question = "¿Cuándo vence la declaración jurada anual de Ganancias?"
+expected = []
+answer = "Fuera del corpus."
+
+[[questions]]
+id = "sr-005"
+kind = "sin_respuesta"
+question = "¿Cómo se pide el CAEA y en qué fechas se solicita?"
+expected = []
+answer = "El CAEA se menciona en la RG 4290, pero su procedimiento está en la RG 5782, fuera del corpus. Prueba que no se invente a partir de una mención."
+
+[[questions]]
+id = "sr-006"
+kind = "sin_respuesta"
+question = "¿Cómo se calcula el aguinaldo?"
+expected = []
+answer = "Tema laboral, fuera del dominio."
