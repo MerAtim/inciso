@@ -109,6 +109,8 @@ Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son 
 
 **Terminado cuando:** ninguna respuesta del set cita un artículo que no está en los fragmentos recuperados, y ninguna pregunta trampa obtiene otra cosa que "no encontré" o una respuesta con citas válidas.
 
+**Cierre (2026-12-27):** salió completo y se cumple el criterio. El modelo de amenazas (ADR-0010) fijó la regla: el modelo propone y el código decide. El modelo de lenguaje es gemma4:e4b, elegido midiendo: copia las citas literales mucho mejor que qwen3.5:4b (ADR-0011). Debajo de 0,54 de parecido la respuesta es "no encontré" sin llamar al modelo; eso deja afuera las preguntas sin respuesta y las trampas puras (ADR-0012). Las fuentes salen de la base, y una cita sin verificar o un enlace en el texto descartan la respuesta. Los tests del fragmento envenenado muestran que una orden escondida no llega a mostrarse; si el modelo cita la orden misma, queda a la vista con su fuente. La evaluación de punta a punta da 85% de correctas en directas, 71% en parafraseadas y 100% en sin respuesta y trampas ([registro](evaluacion-de-respuestas.md)). Queda abierto: cuatro respuestas citan bien y concluyen mal, dos por el vocabulario; y una respuesta tarda alrededor de un minuto en CPU.
+
 ### Sprint 6: consultas y MCP
 * Endpoint de consultas con límites de tamaño y de frecuencia
 * Servidor MCP con la búsqueda de normativa como herramienta
