@@ -57,6 +57,7 @@ Cinco principios de diseño, y después cada riesgo de la lista con su defensa.
 * **Positivas:** una inyección exitosa puede cambiar cómo está redactada una respuesta, pero no puede hacer citar algo que no está en los fragmentos ni mostrar un enlace inventado. Cada riesgo tiene un test o un chequeo que lo cubre.
 * **Negativas / costos aceptados:** más respuestas de "no encontré". Exigir un formato estructurado a un modelo chico puede fallar seguido; eso cuenta en la elección del modelo (#28).
 * **Riesgo que queda:** una respuesta con citas válidas que interpreta mal el artículo citado. La verificación prueba que el texto citado existe, no que la conclusión sea correcta. Se mitiga mostrando el texto citado y con la evaluación de fidelidad, no se elimina.
+* **Riesgo que queda, visto en los tests del fragmento envenenado (#30):** si una orden llegara a un fragmento, el modelo puede citar la orden misma, y esa cita se verifica porque el texto existe. Lo que se muestra es el texto guardado, con la orden a la vista y su fuente: quien lee ve de dónde salió. La defensa de fondo es que el corpus tenga una sola fuente oficial, con la huella de cada norma (ADR-0006).
 * Este modelo se revisa cuando cambie la superficie: el endpoint (sprint 6), la interfaz (sprint 7), una herramienta nueva o un modelo pago.
 
 ## Referencias
