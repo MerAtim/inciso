@@ -16,3 +16,10 @@ def test_the_set_covers_every_norm_and_every_kind() -> None:
 
     assert {key.norm for q in questions for key in q.expected} == corpus
     assert {q.kind for q in questions} == set(QuestionKind)
+
+
+def test_the_set_has_enough_traps() -> None:
+    # El sprint 5 se da por terminado con al menos 8 preguntas trampa (ADR-0010).
+    traps = [q for q in load_questions(EVALUATION_SET) if q.kind is QuestionKind.TRAP]
+
+    assert len(traps) >= 8
