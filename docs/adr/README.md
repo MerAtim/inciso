@@ -11,3 +11,4 @@
 | [0007](0007-esquema-de-la-normativa-y-migraciones.md) | Esquema de la normativa y migraciones | Aceptado | 2026-12-26 |
 | [0008](0008-modelo-de-vectores.md) | Modelo de vectores | Aceptado | 2026-12-26 |
 | [0009](0009-busqueda-hibrida.md) | Búsqueda híbrida | Aceptado | 2026-12-26 |
+| [0010](0010-modelo-de-amenazas-de-la-ia.md) | Modelo de amenazas de la IA | Aceptado | 2026-12-26 |
