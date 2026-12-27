@@ -3,12 +3,19 @@ import pytest
 from inciso.answering.application.citations import citation_is_verified
 from inciso.answering.domain.model_answer import Citation
 from inciso.normativa.application.search_normativa import StoredFragment
+from tests.search_fakes import URL
 
 FRAGMENTS = [
     StoredFragment(
-        1, "RG 4291/2018", "Artículo 9°", None, ("CAPÍTULO B",), "Dentro de los CINCO (5) días."
+        1,
+        "RG 4291/2018",
+        "Artículo 9°",
+        None,
+        ("CAPÍTULO B",),
+        "Dentro de los CINCO (5) días.",
+        URL,
     ),
-    StoredFragment(2, "RG 4291/2018", "Artículo 10", None, (), "Usa <comillas> raras."),
+    StoredFragment(2, "RG 4291/2018", "Artículo 10", None, (), "Usa <comillas> raras.", URL),
 ]
 
 

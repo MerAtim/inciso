@@ -88,6 +88,13 @@ ollama pull gemma4:e4b
 uv run python -m inciso.compare_language_models --model qwen3.5:4b --model gemma4:e4b --details ../data/llm.json
 ```
 
+Para hacer una pregunta desde la terminal: responde con citas verificadas o dice "no encontré" ([ADR-0012](docs/adr/0012-umbral-de-no-encontre-y-limites.md)). Necesita la base con el corpus y Ollama con los dos modelos:
+
+```bash
+ollama pull gemma4:e4b
+uv run python -m inciso.ask "¿Cuántos días tengo para pedir el CAE?"
+```
+
 ## Convenciones
 
 * Commits: Conventional Commits con la descripción en español. Se validan con un hook local y en la CI.

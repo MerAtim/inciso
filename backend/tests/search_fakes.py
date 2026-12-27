@@ -5,9 +5,11 @@ from collections.abc import Mapping, Sequence
 from inciso.normativa.application.search_normativa import StoredFragment
 from inciso.normativa.domain.embedding import Embedding
 
+URL = "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-4291-2018-312759"
+
 
 def stored(id_: int, provision: str, norm: str = "RG 4291/2018") -> StoredFragment:
-    return StoredFragment(id_, norm, provision, None, (), f"Texto del {provision}.")
+    return StoredFragment(id_, norm, provision, None, (), f"Texto del {provision}.", URL)
 
 
 class FakeFragmentIndex:

@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     ollama_url: HttpUrl = HttpUrl("http://127.0.0.1:11434")
     # El modelo de vectores elegido midiendo (ADR-0008). Cambiarlo obliga a recalcular.
     embedding_model: str = "qwen3-embedding:0.6b"
+    # El modelo que redacta las respuestas, elegido midiendo (ADR-0011).
+    language_model: str = "gemma4:e4b"
 
     @field_validator("database_url")
     @classmethod

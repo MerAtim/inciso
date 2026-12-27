@@ -87,5 +87,38 @@ def normalize(text: str) -> str:
 
 def quote_appears_in(quote: str, text: str) -> bool:
     """Si la frase citada está copiada del texto. Una frase vacía no prueba nada."""
+    return find_quote(quote, text) is not None
+
+
+def find_quote(quote: str, text: str) -> tuple[int, int] | None:
+    """Dónde empieza y dónde termina, en el texto, el pedazo que coincide con la frase
+    citada: lo que se muestra sale del texto guardado, no de la copia del modelo. None si la
+    frase no está o está vacía."""
     needle = normalize(quote)
-    return bool(needle) and needle in normalize(text)
+    if not needle:
+        return None
+    haystack, origin = _normalized_with_origin(text)
+    start = haystack.find(needle)
+    if start < 0:
+        return None
+    return origin[start], origin[start + len(needle) - 1] + 1
+
+
+def _normalized_with_origin(text: str) -> tuple[str, list[int]]:
+    """El texto normalizado igual que normalize, y para cada carácter suyo, la posición del
+    carácter del texto original del que salió."""
+    chars: list[str] = []
+    origin: list[int] = []
+    for position, char in enumerate(text):
+        if char.isspace():
+            if chars and chars[-1] != " ":
+                chars.append(" ")
+                origin.append(position)
+            continue
+        for folded in char.casefold():  # casefold puede dar más de un carácter: "ß" da "ss"
+            chars.append(folded)
+            origin.append(position)
+    if chars and chars[-1] == " ":
+        chars.pop()
+        origin.pop()
+    return "".join(chars), origin

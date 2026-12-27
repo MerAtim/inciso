@@ -111,6 +111,7 @@ async def test_fetch_brings_the_fragments_to_cite(engine: AsyncEngine) -> None:
     assert fragment.annex is None
     assert fragment.headings == ("HORTALIZAS",)
     assert fragment.text == TEXTS["Artículo 1°"]
+    assert fragment.source_url == f"https://example.test/{NORM.portal_id}"
 
 
 async def test_fetch_nothing_is_fine(engine: AsyncEngine) -> None:

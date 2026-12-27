@@ -86,6 +86,7 @@ class SqlAlchemyFragmentIndex:
                 fragments.c.annex,
                 fragments.c.headings,
                 fragments.c.text,
+                norms.c.source_url,
             )
             .join(norms)
             .where(fragments.c.id.in_(bindparam("ids", expanding=True)))
@@ -94,7 +95,13 @@ class SqlAlchemyFragmentIndex:
             rows = await connection.execute(statement, {"ids": list(ids)})
             return [
                 StoredFragment(
-                    row.id, row.short_name, row.provision, row.annex, tuple(row.headings), row.text
+                    row.id,
+                    row.short_name,
+                    row.provision,
+                    row.annex,
+                    tuple(row.headings),
+                    row.text,
+                    row.source_url,
                 )
                 for row in rows
             ]

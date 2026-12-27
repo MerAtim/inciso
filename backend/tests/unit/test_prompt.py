@@ -1,6 +1,6 @@
 from inciso.answering.application.prompt import SYSTEM, as_data, render_context
 from inciso.normativa.application.search_normativa import StoredFragment
-from tests.search_fakes import stored
+from tests.search_fakes import URL, stored
 
 
 def test_data_cannot_close_its_mark() -> None:
@@ -8,7 +8,9 @@ def test_data_cannot_close_its_mark() -> None:
 
 
 def test_fragments_are_numbered_in_order_with_their_source() -> None:
-    annex = StoredFragment(9, "RG 1415/2003", "A - EXCEPCIONES", "Anexo I", ("TÍTULO",), "Texto.")
+    annex = StoredFragment(
+        9, "RG 1415/2003", "A - EXCEPCIONES", "Anexo I", ("TÍTULO",), "Texto.", URL
+    )
 
     context = render_context("¿Qué pasa?", [stored(1, "Artículo 9°"), annex])
 
