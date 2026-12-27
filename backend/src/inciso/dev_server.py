@@ -9,8 +9,10 @@ usa SelectorEventLoop en Windows. En Linux (Docker, CI) no cambia nada.
 """
 
 import asyncio
+import copy
 import sys
 from collections.abc import Callable
+from typing import Any
 
 import uvicorn
 
@@ -24,8 +26,16 @@ def loop_factory_for(platform: str) -> LoopFactory | None:
     return asyncio.SelectorEventLoop if platform == "win32" else None
 
 
+def log_config() -> dict[str, Any]:
+    """La configuración de registros de uvicorn, más la de Inciso: sin esto, uvicorn solo
+    muestra los suyos y se pierde el registro de cada consulta (que no guarda la pregunta)."""
+    config: dict[str, Any] = copy.deepcopy(uvicorn.config.LOGGING_CONFIG)
+    config["loggers"]["inciso"] = {"handlers": ["default"], "level": "INFO", "propagate": False}
+    return config
+
+
 def main() -> None:
-    config = uvicorn.Config(create_app(), host="127.0.0.1", port=8000)
+    config = uvicorn.Config(create_app(), host="127.0.0.1", port=8000, log_config=log_config())
     asyncio.run(uvicorn.Server(config).serve(), loop_factory=loop_factory_for(sys.platform))
 
 

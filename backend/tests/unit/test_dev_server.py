@@ -31,3 +31,10 @@ def test_main_serves_with_the_platform_loop(monkeypatch: pytest.MonkeyPatch) -> 
     dev_server.main()
 
     assert calls == [asyncio.SelectorEventLoop]
+
+
+def test_the_logs_include_those_of_inciso() -> None:
+    config = dev_server.log_config()
+
+    assert config["loggers"]["inciso"]["level"] == "INFO"
+    assert "uvicorn.access" in config["loggers"]
