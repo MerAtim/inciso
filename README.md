@@ -2,7 +2,7 @@
 
 Asistente que responde preguntas sobre la normativa de facturación electrónica argentina y **cita el artículo y el inciso de donde sale cada respuesta**. Si no encuentra la respuesta en la normativa, lo dice en vez de inventarla.
 
-Estado: en desarrollo, fase 0 del [roadmap](docs/roadmap.md).
+Estado: en desarrollo, fase 3 del [roadmap](docs/roadmap.md): responde con citas verificadas desde la terminal.
 
 ## Por qué
 
@@ -93,6 +93,12 @@ Para hacer una pregunta desde la terminal: responde con citas verificadas o dice
 ```bash
 ollama pull gemma4:e4b
 uv run python -m inciso.ask "¿Cuántos días tengo para pedir el CAE?"
+```
+
+Para evaluar las respuestas de punta a punta: corre todo el set por el caso de uso completo, con el modelo real, y dice por pregunta si respondió citando lo esperado o dijo "no encontré", y por qué. El último resultado está registrado en [docs/evaluacion-de-respuestas.md](docs/evaluacion-de-respuestas.md). Tarda alrededor de 40 minutos en CPU:
+
+```bash
+uv run python -m inciso.evaluate_answers --details ../data/respuestas.json
 ```
 
 ## Convenciones
