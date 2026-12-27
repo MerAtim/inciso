@@ -8,6 +8,10 @@ import httpx2
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
+from inciso.answering.api.router import Answerer
+from inciso.answering.api.router import router as answering_router
+from inciso.answering.application.answer_question import AnswerQuestion
+from inciso.answering.infrastructure.ollama_language_model import OllamaLanguageModel
 from inciso.config import Settings, get_settings
 from inciso.health.api.router import router as health_router
 from inciso.health.application.check_readiness import (
@@ -17,6 +21,12 @@ from inciso.health.application.check_readiness import (
 )
 from inciso.health.infrastructure.database_probe import SqlAlchemyDatabaseProbe
 from inciso.health.infrastructure.ollama_probe import OllamaProbe
+from inciso.normativa.application.search_normativa import SearchNormativa
+from inciso.normativa.infrastructure.ollama_embedding_model import (
+    OllamaEmbeddingModel,
+    prefixes_for,
+)
+from inciso.normativa.infrastructure.sql_fragment_index import SqlAlchemyFragmentIndex
 
 API_PREFIX = "/api"
 
@@ -26,21 +36,38 @@ def create_app(
     *,
     database_probe: DatabaseProbe | None = None,
     model_server_probe: ModelServerProbe | None = None,
+    answer_question: Answerer | None = None,
 ) -> FastAPI:
-    """Crea la aplicación. Los `*_probe` permiten reemplazar las dependencias en tests."""
+    """Crea la aplicación. Los `*_probe` y `answer_question` permiten reemplazar las
+    dependencias en tests."""
     settings = settings or get_settings()
 
     engine: AsyncEngine | None = None
-    if database_probe is None:
-        engine = create_async_engine(settings.database_url.get_secret_value(), pool_pre_ping=True)
-        database_probe = SqlAlchemyDatabaseProbe(engine)
-
     ollama_client: httpx2.AsyncClient | None = None
+
+    def get_engine() -> AsyncEngine:
+        """La base, creada solo si alguna pieza real la usa."""
+        nonlocal engine
+        if engine is None:
+            url = settings.database_url.get_secret_value()
+            engine = create_async_engine(url, pool_pre_ping=True)
+        return engine
+
+    def get_ollama_client() -> httpx2.AsyncClient:
+        """Ollama, creado solo si alguna pieza real lo usa. Timeout también en el cliente, no
+        solo en las sondas: ninguna llamada queda colgada aunque se use sin pasar por
+        asyncio.timeout. Los modelos pasan el suyo en cada pedido (ADR-0012)."""
+        nonlocal ollama_client
+        if ollama_client is None:
+            ollama_client = httpx2.AsyncClient(base_url=str(settings.ollama_url), timeout=5.0)
+        return ollama_client
+
+    if database_probe is None:
+        database_probe = SqlAlchemyDatabaseProbe(get_engine())
     if model_server_probe is None:
-        # Timeout también en el cliente, no solo en la sonda: ninguna llamada a Ollama
-        # queda colgada aunque se use sin pasar por asyncio.timeout.
-        ollama_client = httpx2.AsyncClient(base_url=str(settings.ollama_url), timeout=5.0)
-        model_server_probe = OllamaProbe(ollama_client)
+        model_server_probe = OllamaProbe(get_ollama_client())
+    if answer_question is None:
+        answer_question = _answer_question(settings, get_engine(), get_ollama_client())
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -61,5 +88,18 @@ def create_app(
         redoc_url=None,
     )
     app.state.check_readiness = CheckReadiness(database_probe, model_server_probe)
+    app.state.answer_question = answer_question
     app.include_router(health_router, prefix=API_PREFIX)
+    app.include_router(answering_router, prefix=API_PREFIX)
     return app
+
+
+def _answer_question(
+    settings: Settings, engine: AsyncEngine, client: httpx2.AsyncClient
+) -> AnswerQuestion:
+    name = settings.embedding_model
+    embeddings = OllamaEmbeddingModel(client, name, prefixes=prefixes_for(name))
+    return AnswerQuestion(
+        SearchNormativa(embeddings, SqlAlchemyFragmentIndex(engine)),
+        OllamaLanguageModel(client, settings.language_model),
+    )

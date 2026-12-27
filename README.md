@@ -95,6 +95,13 @@ ollama pull gemma4:e4b
 uv run python -m inciso.ask "¿Cuántos días tengo para pedir el CAE?"
 ```
 
+Con la API corriendo (`inciso.dev_server`), la misma pregunta va por HTTP. Responde el texto con sus fuentes, o `"found": false` con el motivo; una pregunta vacía o de más de 1000 caracteres da 422:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/consultas -H "Content-Type: application/json" \
+  -d '{"question": "¿Cuántos días tengo para pedir el CAE?"}'
+```
+
 Para evaluar las respuestas de punta a punta: corre todo el set por el caso de uso completo, con el modelo real, y dice por pregunta si respondió citando lo esperado o dijo "no encontré", y por qué. El último resultado está registrado en [docs/evaluacion-de-respuestas.md](docs/evaluacion-de-respuestas.md). Tarda alrededor de 40 minutos en CPU:
 
 ```bash
