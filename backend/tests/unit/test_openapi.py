@@ -7,14 +7,14 @@ import pytest
 from inciso import openapi
 
 
-def test_exports_contract_with_health_endpoints(tmp_path: Path) -> None:
+def test_exports_contract_with_every_endpoint(tmp_path: Path) -> None:
     output = tmp_path / "openapi.json"
 
     openapi.export(output)
 
     contract = json.loads(output.read_text(encoding="utf-8"))
     assert contract["info"]["title"] == "Inciso API"
-    assert {"/api/health/live", "/api/health/ready"} <= contract["paths"].keys()
+    assert {"/api/health/live", "/api/health/ready", "/api/consultas"} <= contract["paths"].keys()
 
 
 def test_main_writes_to_given_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
