@@ -28,7 +28,7 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 * [x] Evaluación de la recuperación en la CI con vectores precalculados y un mínimo que corta
 
 ## Fase 3: respuestas con citas
-* [ ] Puerto `LanguageModel` y adaptador de Ollama; elegir el modelo midiendo
+* [x] Puerto `LanguageModel` y adaptador de Ollama; elegir el modelo midiendo (ADR-0011)
 * [ ] Respuesta con citas verificadas en código; "no encontré" cuando no hay fragmento relevante
 * [ ] Evaluación de fidelidad de punta a punta, en local, con el resultado registrado
 * [x] Modelo de amenazas de la IA en un ADR (OWASP Top 10 para LLM: inyección de prompt, salida no validada; ADR-0010)
