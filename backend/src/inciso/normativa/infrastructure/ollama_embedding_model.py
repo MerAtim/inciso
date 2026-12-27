@@ -102,7 +102,7 @@ class OllamaEmbeddingModel:
             msg = f"Ollama no respondió al pedir vectores con {self._model} ({cause})"
             raise EmbeddingError(msg) from exc
         if response.is_error:
-            msg = f"Ollama rechazó el pedido de vectores con {self._model}: {_error_of(response)}"
+            msg = f"Ollama rechazó el pedido de vectores con {self._model}: {error_of(response)}"
             raise EmbeddingError(msg)
         return self._parse(response, expected=len(inputs))
 
@@ -132,7 +132,7 @@ def _numbers(vector: object) -> tuple[float, ...]:
     return tuple(float(value) for value in vector)
 
 
-def _error_of(response: httpx2.Response) -> str:
+def error_of(response: httpx2.Response) -> str:
     """El motivo que da Ollama, por ejemplo que el modelo no está descargado."""
     try:
         body = response.json()
