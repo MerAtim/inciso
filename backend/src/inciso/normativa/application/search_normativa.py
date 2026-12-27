@@ -28,6 +28,8 @@ class StoredFragment:
     annex: str | None
     headings: tuple[str, ...]
     text: str
+    # La norma completa en argentina.gob.ar: el enlace que se muestra sale de acá (ADR-0010).
+    source_url: str
 
 
 @dataclass(frozen=True, slots=True)

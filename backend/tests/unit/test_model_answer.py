@@ -6,6 +6,7 @@ from inciso.answering.domain.model_answer import (
     AnswerFormatError,
     Citation,
     ModelAnswer,
+    find_quote,
     normalize,
     parse_model_answer,
     quote_appears_in,
@@ -69,3 +70,21 @@ def test_a_quote_must_be_copied_from_the_text(quote: str, expected: bool) -> Non
     text = "Podrá efectuarse dentro de los CINCO (5) días corridos posteriores."
 
     assert quote_appears_in(quote, text) is expected
+
+
+@pytest.mark.parametrize(
+    ("quote", "text", "expected"),
+    [
+        ("cinco (5) días", "Dentro de los CINCO (5)\n  días corridos.", "CINCO (5)\n  días"),
+        ("  dentro de  ", "Dentro de los cinco.", "Dentro de"),
+        ("strasse", "Calle STRAßE 1", "STRAßE"),  # casefold de una letra que da dos
+        ("diez días", "Dentro de cinco días.", None),
+        ("   ", "Dentro de cinco días.", None),
+    ],
+)
+def test_finds_where_the_quote_is_in_the_original_text(
+    quote: str, text: str, expected: str | None
+) -> None:
+    span = find_quote(quote, text)
+
+    assert (None if span is None else text[span[0] : span[1]]) == expected
