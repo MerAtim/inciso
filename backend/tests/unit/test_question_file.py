@@ -54,12 +54,12 @@ def test_reads_questions_with_their_expected_provisions() -> None:
         ("", "no tiene preguntas"),
         (_entry(answer=""), "los campos deben ser"),
         (_entry(question='"  "'), "textos no vacíos"),
-        (_entry(kind='"trampa"'), "tipo desconocido"),
+        (_entry(kind='"capciosa"'), "tipo desconocido"),
         (_entry(expected='"Artículo 1°"'), "debe ser una lista"),
         (_entry(expected='[{ norm = "RG 1415/2003" }]'), "norm, provision"),
         (_entry(expected='[{ norm = "RG 1415/2003", provision = 1 }]'), "norm, provision"),
-        (_entry(expected="[]"), "solo las preguntas sin respuesta"),
-        (_entry(kind='"sin_respuesta"'), "solo las preguntas sin respuesta"),
+        (_entry(expected="[]"), "lleva al menos una disposición"),
+        (_entry(kind='"sin_respuesta"'), "no lleva disposiciones esperadas"),
         (_entry() + "\n" + _entry(), "repite ids: fe-001"),
     ],
     ids=[
@@ -78,3 +78,13 @@ def test_reads_questions_with_their_expected_provisions() -> None:
 def test_rejects_malformed_sets(text: str, error: str) -> None:
     with pytest.raises(ValueError, match=error):
         parse_questions(text)
+
+
+@pytest.mark.parametrize(
+    "expected", ["[]", '[{ norm = "RG 1415/2003", provision = "Artículo 1°" }]']
+)
+def test_a_trap_may_or_may_not_expect_provisions(expected: str) -> None:
+    (trap,) = parse_questions(_entry(kind='"trampa"', expected=expected))
+
+    assert trap.kind is QuestionKind.TRAP
+    assert not trap.kind.measures_retrieval
