@@ -53,7 +53,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     # Sin opciones: el modelo sale de la configuración (INCISO_EMBEDDING_MODEL).
     argparse.ArgumentParser(description="Calcula los vectores que faltan.").parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpx2").setLevel(logging.WARNING)
     return asyncio.run(run(get_settings()), loop_factory=loop_factory_for(sys.platform))
 
 

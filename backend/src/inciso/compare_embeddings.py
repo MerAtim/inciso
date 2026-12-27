@@ -133,7 +133,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--details", type=Path, default=None, help="JSON con cada pregunta")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    logging.getLogger("httpx").setLevel(logging.WARNING)  # un renglón por pedido es ruido
+    logging.getLogger("httpx2").setLevel(logging.WARNING)  # un renglón por pedido es ruido
     return asyncio.run(run(args, get_settings()))
 
 
