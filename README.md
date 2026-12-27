@@ -81,6 +81,13 @@ uv run python -m inciso.check_retrieval   # el chequeo de la CI, también en scr
 
 Los textos del fixture provienen de argentina.gob.ar, bajo la licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es); la atribución va dentro del archivo.
 
+Para comparar modelos de lenguaje ([ADR-0011](docs/adr/0011-modelo-de-lenguaje.md)): cada pregunta del set se busca una vez y sus 5 fragmentos van a cada modelo. Mide si respeta el formato, si sus citas se verifican y si dice "no encontré" por su cuenta. En CPU tarda alrededor de 50 segundos por respuesta:
+
+```bash
+ollama pull gemma4:e4b
+uv run python -m inciso.compare_language_models --model qwen3.5:4b --model gemma4:e4b --details ../data/llm.json
+```
+
 ## Convenciones
 
 * Commits: Conventional Commits con la descripción en español. Se validan con un hook local y en la CI.
