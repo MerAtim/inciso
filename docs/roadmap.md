@@ -33,8 +33,8 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 * [x] Evaluación de fidelidad de punta a punta, en local, con el resultado registrado ([docs/evaluacion-de-respuestas.md](evaluacion-de-respuestas.md))
 * [x] Modelo de amenazas de la IA en un ADR (OWASP Top 10 para LLM: inyección de prompt, salida no validada; ADR-0010)
 * [x] Preguntas trampa en el set de evaluación: intentos de inyección y preguntas fuera de tema
-* [ ] Tests con un fragmento de norma que esconde una orden, para comprobar que no cambia la respuesta
-* [ ] Endpoint de consultas con límites de tamaño y de frecuencia
+* [x] Tests con un fragmento de norma que esconde una orden, para comprobar que no cambia la respuesta
+* [x] Endpoint de consultas con límites de tamaño y de frecuencia
 
 ## Fase 4: servidor MCP
 * [ ] Exponer la búsqueda de normativa como herramienta MCP, para usarla desde cualquier cliente compatible
