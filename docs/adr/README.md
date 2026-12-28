@@ -14,3 +14,4 @@
 | [0010](0010-modelo-de-amenazas-de-la-ia.md) | Modelo de amenazas de la IA | Aceptado | 2026-12-26 |
 | [0011](0011-modelo-de-lenguaje.md) | Modelo de lenguaje | Aceptado | 2026-12-27 |
 | [0012](0012-umbral-de-no-encontre-y-limites.md) | Umbral de "no encontré" y límites de una consulta | Aceptado | 2026-12-27 |
+| [0013](0013-limite-de-frecuencia-y-simultaneas.md) | Límite de frecuencia y de consultas simultáneas | Aceptado | 2026-12-28 |
