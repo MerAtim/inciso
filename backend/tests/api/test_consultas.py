@@ -3,10 +3,11 @@ import logging
 from collections.abc import Sequence
 
 import pytest
-from fastapi import status
+from fastapi import FastAPI, status
 from fastapi.testclient import TestClient
 
-from inciso.answering.api.router import Answerer
+from inciso.answering.api.limits import QueryLimits
+from inciso.answering.api.router import BUSY_RETRY_AFTER_SECONDS, Answerer
 from inciso.answering.application.answer_question import (
     MAX_QUESTION_CHARS,
     NOTICE,
@@ -61,14 +62,17 @@ class FailingAnswerer:
         raise self._error
 
 
-def client(settings: Settings, answer_question: Answerer) -> TestClient:
-    app = create_app(
+def make_app(settings: Settings, answer_question: Answerer) -> FastAPI:
+    return create_app(
         settings,
         database_probe=FakeProbe(reachable=True),
         model_server_probe=FakeProbe(reachable=True),
         answer_question=answer_question,
     )
-    return TestClient(app)
+
+
+def client(settings: Settings, answer_question: Answerer) -> TestClient:
+    return TestClient(make_app(settings, answer_question))
 
 
 def use_case(
@@ -181,3 +185,69 @@ def test_the_logs_of_a_query_do_not_keep_the_question(
     assert "resultado=respondida" in caplog.text
     assert "Juana" not in caplog.text
     assert "CAE" not in caplog.text
+
+
+def test_past_the_rate_limit_it_is_429_with_retry_after(settings: Settings) -> None:
+    limited = settings.model_copy(update={"rate_limit_requests": 2})
+    answer_question, search = use_case(outputs=(OUTPUT, OUTPUT))
+
+    with client(limited, answer_question) as c:
+        first = c.post("/api/consultas", json={"question": QUESTION})
+        second = c.post("/api/consultas", json={"question": QUESTION})
+        third = c.post("/api/consultas", json={"question": QUESTION})
+
+    assert first.status_code == second.status_code == status.HTTP_200_OK
+    assert third.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+    assert third.json() == {"detail": "Demasiadas consultas seguidas"}
+    assert 1 <= int(third.headers["Retry-After"]) <= limited.rate_limit_window_seconds
+    assert len(search.questions) == 2
+
+
+def test_an_invalid_question_does_not_use_up_the_rate_limit(settings: Settings) -> None:
+    limited = settings.model_copy(update={"rate_limit_requests": 1})
+    answer_question, _ = use_case()
+
+    with client(limited, answer_question) as c:
+        c.post("/api/consultas", json={"question": ""})
+        response = c.post("/api/consultas", json={"question": QUESTION})
+
+    assert response.status_code == status.HTTP_200_OK
+
+
+def test_with_every_place_taken_it_is_503_with_retry_after(settings: Settings) -> None:
+    answer_question, search = use_case()
+    app = make_app(settings, answer_question)
+    limits: QueryLimits = app.state.query_limits
+    limits.concurrency.try_acquire()
+
+    with TestClient(app) as c:
+        response = c.post("/api/consultas", json={"question": QUESTION})
+
+    assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+    assert response.json() == {"detail": "Hay demasiadas consultas en curso"}
+    assert response.headers["Retry-After"] == str(BUSY_RETRY_AFTER_SECONDS)
+    assert search.questions == []
+
+
+@pytest.mark.parametrize(
+    "answerer",
+    [use_case()[0], FailingAnswerer(EmbeddingError("Ollama no responde: ConnectError"))],
+    ids=["respondida", "sin_ollama"],
+)
+def test_a_finished_query_frees_its_place(settings: Settings, answerer: Answerer) -> None:
+    app = make_app(settings, answerer)
+
+    with TestClient(app) as c:
+        c.post("/api/consultas", json={"question": QUESTION})
+
+    assert app.state.query_limits.concurrency.active == 0
+
+
+def test_an_unexpected_error_also_frees_its_place(settings: Settings) -> None:
+    app = make_app(settings, FailingAnswerer(RuntimeError("inesperado")))
+
+    with TestClient(app, raise_server_exceptions=False) as c:
+        response = c.post("/api/consultas", json={"question": QUESTION})
+
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+    assert app.state.query_limits.concurrency.active == 0

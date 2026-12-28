@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import HttpUrl, SecretStr, field_validator
+from pydantic import Field, HttpUrl, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _DATABASE_DRIVER = "postgresql+psycopg://"
@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     embedding_model: str = "qwen3-embedding:0.6b"
     # El modelo que redacta las respuestas, elegido midiendo (ADR-0011).
     language_model: str = "gemma4:e4b"
+    # Límites del endpoint de consultas (ADR-0013): consultas por cliente en una ventana, y
+    # consultas en curso a la vez.
+    rate_limit_requests: int = Field(default=5, gt=0)
+    rate_limit_window_seconds: int = Field(default=600, gt=0)
+    max_concurrent_queries: int = Field(default=1, gt=0)
 
     @field_validator("database_url")
     @classmethod

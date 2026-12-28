@@ -86,8 +86,11 @@
               }
             }
           },
+          "429": {
+            "description": "Este cliente pasó el límite de consultas; Retry-After dice cuándo volver a probar"
+          },
           "503": {
-            "description": "El servidor de modelos no está disponible"
+            "description": "Ya hay demasiadas consultas en curso, o el servidor de modelos no está disponible"
           },
           "422": {
             "description": "Validation Error",

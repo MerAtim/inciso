@@ -102,6 +102,8 @@ curl -X POST http://127.0.0.1:8000/api/consultas -H "Content-Type: application/j
   -d '{"question": "¿Cuántos días tengo para pedir el CAE?"}'
 ```
 
+El endpoint acepta 5 consultas por cliente cada 10 minutos (después, 429) y una consulta en curso a la vez (si hay otra, 503). Los dos tienen `Retry-After` y se cambian en el `.env` ([ADR-0013](docs/adr/0013-limite-de-frecuencia-y-simultaneas.md)).
+
 Para evaluar las respuestas de punta a punta: corre todo el set por el caso de uso completo, con el modelo real, y dice por pregunta si respondió citando lo esperado o dijo "no encontré", y por qué. El último resultado está registrado en [docs/evaluacion-de-respuestas.md](docs/evaluacion-de-respuestas.md). Tarda alrededor de 40 minutos en CPU:
 
 ```bash
