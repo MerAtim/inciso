@@ -1,6 +1,6 @@
 # ADR-0012: Umbral de "no encontré" y límites de una consulta
 
-* **Estado:** Aceptado
+* **Estado:** Aceptado. El umbral lo revisa el ADR-0017 (0,554, con preguntas cortas).
 * **Fecha:** 2026-12-27
 
 ## Contexto

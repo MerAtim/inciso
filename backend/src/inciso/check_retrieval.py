@@ -1,4 +1,5 @@
-"""Comando: mide la búsqueda híbrida con el fixture y falla si queda debajo del mínimo.
+"""Comando: mide la búsqueda híbrida con el fixture y falla si queda debajo del mínimo, o si
+el umbral de "no encontré" deja pasar una pregunta que no tiene respuesta (ADR-0017).
 
 Es el chequeo de la CI (ADR-0005): carga en la base el corpus del fixture con sus vectores
 y usa los vectores guardados de las preguntas, así que no necesita Ollama ni la normativa
@@ -17,10 +18,17 @@ from pathlib import Path
 
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from inciso.answering.application.answer_question import (
+    DEFAULT_THRESHOLD,
+    MAX_FRAGMENTS,
+    Search,
+    max_similarity,
+)
 from inciso.config import Settings, get_settings
 from inciso.dev_server import loop_factory_for
 from inciso.evaluation.application.evaluate_search import EvaluateSearch
 from inciso.evaluation.domain.metrics import Minimum, shortfalls
+from inciso.evaluation.domain.question import Question
 from inciso.evaluation.infrastructure.corpus_fixture import (
     FixtureEmbeddingModel,
     FixtureError,
@@ -57,16 +65,40 @@ async def run(args: argparse.Namespace, settings: Settings) -> int:
             FixtureEmbeddingModel(fixture), SqlAlchemyFragmentIndex(engine), mode=SearchMode.HYBRID
         )
         results = await EvaluateSearch(search).execute(questions)
+        passing = await threshold_problems(search, questions, DEFAULT_THRESHOLD)
     except (FixtureError, EmbeddingError) as exc:
         logger.error("No se completó la medición: %s", exc)
         return 1
     finally:
         await engine.dispose()
     print(metrics_table([(SearchMode.HYBRID, results)], k=K, label="Búsqueda"))  # noqa: T201
-    problems = shortfalls(results, MINIMUM, k=K)
+    problems = shortfalls(results, MINIMUM, k=K) + passing
     for problem in problems:
         logger.error("%s", problem)
     return 1 if problems else 0
+
+
+async def threshold_problems(
+    search: Search, questions: Sequence[Question], threshold: float
+) -> list[str]:
+    """Las preguntas sin respuesta en el corpus (sin disposiciones esperadas) que pasarían el
+    umbral: con ellas, el modelo redactaría con normas que no responden. Las que tienen
+    respuesta y quedan debajo se informan, pero no fallan: "no encontré" de más es el error
+    preferible (ADR-0005)."""
+    problems: list[str] = []
+    below: list[str] = []
+    for question in questions:
+        similarity = max_similarity(await search.execute(question.text, MAX_FRAGMENTS))
+        if not question.expected and similarity >= threshold:
+            problems.append(
+                f"{question.id} no tiene respuesta y pasa el umbral de no encontré: "
+                f"parecido {similarity:.3f}, umbral {threshold}"
+            )
+        elif question.expected and similarity < threshold:
+            below.append(f"{question.id} ({similarity:.3f})")
+    if below:
+        logger.info("Con respuesta, debajo del umbral de %s: %s", threshold, ", ".join(below))
+    return problems
 
 
 def main(argv: Sequence[str] | None = None) -> int:

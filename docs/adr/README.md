@@ -18,3 +18,4 @@
 | [0014](0014-servidor-mcp.md) | Servidor MCP con la búsqueda de normativa | Aceptado | 2026-12-28 |
 | [0015](0015-interfaz-web.md) | Interfaz web | Aceptado | 2026-12-28 |
 | [0016](0016-trazas-con-opentelemetry.md) | Trazas con OpenTelemetry | Aceptado | 2026-12-28 |
+| [0017](0017-umbral-con-preguntas-cortas.md) | Umbral de "no encontré" con preguntas cortas | Aceptado | 2026-12-28 |

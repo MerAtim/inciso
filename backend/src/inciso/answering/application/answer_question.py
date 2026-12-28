@@ -34,9 +34,10 @@ MAX_FRAGMENT_CHARS = 2000
 MAX_ANSWER_CHARS = 2000
 
 # Parecido mínimo entre la pregunta y el fragmento más parecido de los recuperados, medido
-# con el set de evaluación (ADR-0012): la pregunta sin respuesta más parecida da 0,525 y la
-# más baja de las que tienen respuesta, salvo una, 0,557.
-DEFAULT_THRESHOLD = 0.54
+# con el set de evaluación versión 4 (ADR-0017, que revisa el ADR-0012): la pregunta sin
+# respuesta más parecida da 0,551 y la siguiente con respuesta, 0,557. Tres preguntas con
+# respuesta quedan debajo; check_retrieval falla si una sin respuesta pasa.
+DEFAULT_THRESHOLD = 0.554
 
 # Un enlace en el texto del modelo no salió de la base: puede venir de una orden escondida en
 # la pregunta o en un fragmento (ADR-0010, principio 3). Los enlaces los pone el código.
