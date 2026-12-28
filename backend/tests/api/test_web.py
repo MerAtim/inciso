@@ -14,16 +14,20 @@ from tests.fakes import FakeProbe
 
 
 class FixedAnswerer:
+    def __init__(self) -> None:
+        self.questions: list[str] = []
+
     async def execute(self, question: str) -> NotFound:
+        self.questions.append(question)
         return NotFound(NotFoundReason.NO_RELEVANT_FRAGMENT)
 
 
-def client(settings: Settings) -> TestClient:
+def client(settings: Settings, answerer: FixedAnswerer | None = None) -> TestClient:
     app = create_app(
         settings,
         database_probe=FakeProbe(reachable=True),
         model_server_probe=FakeProbe(reachable=True),
-        answer_question=FixedAnswerer(),
+        answer_question=answerer or FixedAnswerer(),
     )
     return TestClient(app)
 
@@ -93,3 +97,40 @@ def test_the_page_uses_no_inline_code_nor_html_from_strings() -> None:
     assert "<script>" not in page
     assert "<style" not in page
     assert re.search(r"\son[a-z]+=", page) is None
+
+
+@pytest.mark.parametrize(
+    "content_type",
+    [
+        "text/plain",
+        "application/x-www-form-urlencoded",
+        "multipart/form-data; boundary=x",
+        None,
+    ],
+)
+def test_the_endpoint_takes_only_json(settings: Settings, content_type: str | None) -> None:
+    """CSRF: un formulario de otro sitio puede mandar estos tipos sin permiso del navegador;
+    JSON, no, porque pide CORS, que no está habilitado. Ninguno de estos llega a consultar."""
+    answerer = FixedAnswerer()
+    headers = {"Content-Type": content_type} if content_type else {}
+
+    with client(settings, answerer) as c:
+        response = c.post("/api/consultas", content='{"question": "hola"}', headers=headers)
+
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+    assert answerer.questions == []
+
+
+def test_no_other_site_is_allowed_to_call_the_api(settings: Settings) -> None:
+    """Sin CORS, el navegador no deja que una página de otro dominio lea ni mande JSON."""
+    with client(settings) as c:
+        response = c.options(
+            "/api/consultas",
+            headers={
+                "Origin": "https://otro.example",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+
+    assert "access-control-allow-origin" not in response.headers
