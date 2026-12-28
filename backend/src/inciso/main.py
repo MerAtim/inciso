@@ -8,6 +8,7 @@ import httpx2
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
+from inciso.answering.api.limits import ConcurrencyLimit, QueryLimits, RateLimiter
 from inciso.answering.api.router import Answerer
 from inciso.answering.api.router import router as answering_router
 from inciso.answering.application.answer_question import AnswerQuestion
@@ -89,6 +90,10 @@ def create_app(
     )
     app.state.check_readiness = CheckReadiness(database_probe, model_server_probe)
     app.state.answer_question = answer_question
+    app.state.query_limits = QueryLimits(
+        RateLimiter(settings.rate_limit_requests, settings.rate_limit_window_seconds),
+        ConcurrencyLimit(settings.max_concurrent_queries),
+    )
     app.include_router(health_router, prefix=API_PREFIX)
     app.include_router(answering_router, prefix=API_PREFIX)
     return app

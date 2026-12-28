@@ -28,3 +28,11 @@ def test_reads_configuration_from_environment(monkeypatch: pytest.MonkeyPatch) -
     assert settings.database_url.get_secret_value() == SECRET_URL
     assert settings.is_production
     get_settings.cache_clear()
+
+
+@pytest.mark.parametrize(
+    "limit", ["rate_limit_requests", "rate_limit_window_seconds", "max_concurrent_queries"]
+)
+def test_rejects_a_query_limit_that_is_not_positive(limit: str) -> None:
+    with pytest.raises(ValidationError, match=limit):
+        Settings.model_validate({"database_url": SECRET_URL, limit: 0})
