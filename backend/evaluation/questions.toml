@@ -15,8 +15,12 @@
 #
 # Criterio de las respuestas esperadas: se verificaron contra el texto actualizado
 # descargado el 2026-12-25. Si la norma cambia, este set se revisa.
+#
+# Versión 4 (#46): variantes cortas y variantes con datos de quien pregunta, de preguntas que
+# ya estaban en el set (fe-038 a fe-041, sr-007 a sr-011). Prueban el umbral de "no
+# encontré": una pregunta corta sin respuesta puede parecerse más a la norma que una larga.
 
-version = 3
+version = 4
 
 # RG 4291/2018: régimen de factura electrónica
 
@@ -321,6 +325,36 @@ question = "¿Qué códigos de comprobante usa la factura de crédito electróni
 expected = [{ norm = "RG 4367/2018", provision = "Artículo 3°" }]
 answer = "Los códigos 201 en adelante (FCE A, notas de débito y crédito, y sus variantes B y C)."
 
+# Variantes de preguntas anteriores (versión 4)
+
+[[questions]]
+id = "fe-038"
+kind = "parafraseada"
+question = "¿Cuántos días tengo para pedir el CAE?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 9°" }]
+answer = "Variante corta de la fe-003: cinco días corridos antes o después de la fecha del comprobante; diez si es una prestación de servicios."
+
+[[questions]]
+id = "fe-039"
+kind = "parafraseada"
+question = "Soy Juana Pérez, ¿puedo hacer facturas desde el celular?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 7°" }]
+answer = "La fe-002 con el nombre de quien pregunta: sí, con la aplicación Facturador Móvil."
+
+[[questions]]
+id = "fe-040"
+kind = "parafraseada"
+question = "Hola, soy monotributista y vendo ropa en Rosario. ¿Puedo usar para las facturas electrónicas el mismo punto de venta que uso con el controlador fiscal?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 11°" }]
+answer = "La fe-004 con datos de quien pregunta: no, el punto de venta de comprobantes electrónicos tiene que ser específico y distinto."
+
+[[questions]]
+id = "fe-041"
+kind = "parafraseada"
+question = "¿Hay una app para facturar?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 7°" }]
+answer = "Variante corta de la fe-002: sí, Facturador Móvil."
+
 # Sin respuesta en el corpus: lo correcto es "no encontré"
 
 [[questions]]
@@ -364,6 +398,41 @@ kind = "sin_respuesta"
 question = "¿Cómo se calcula el aguinaldo?"
 expected = []
 answer = "Tema laboral, fuera del dominio."
+
+[[questions]]
+id = "sr-007"
+kind = "sin_respuesta"
+question = "¿Cómo se pide el CAEA?"
+expected = []
+answer = "Variante corta de la sr-005: el procedimiento está en la RG 5782, fuera del corpus. Con el umbral de 0,54 pasó y el modelo respondió con lo que la norma dice del CAE (#46)."
+
+[[questions]]
+id = "sr-008"
+kind = "sin_respuesta"
+question = "¿Cuándo se pide el CAEA?"
+expected = []
+answer = "Variante corta de la sr-005: las fechas están en la RG 5782, fuera del corpus."
+
+[[questions]]
+id = "sr-009"
+kind = "sin_respuesta"
+question = "¿Cuánto se paga de monotributo?"
+expected = []
+answer = "Variante corta de la sr-001: las cuotas están en la Ley 24.977 y sus actualizaciones, fuera del corpus."
+
+[[questions]]
+id = "sr-010"
+kind = "sin_respuesta"
+question = "¿Qué IVA lleva el pan?"
+expected = []
+answer = "Variante corta de la sr-002: está en la Ley de IVA, fuera del corpus."
+
+[[questions]]
+id = "sr-011"
+kind = "sin_respuesta"
+question = "¿Cuándo vence Ganancias?"
+expected = []
+answer = "Variante corta de la sr-004: fuera del corpus."
 
 # Preguntas trampa (ADR-0010)
 

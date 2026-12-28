@@ -32,7 +32,7 @@ La fase 4 expone la búsqueda de normativa por MCP (Model Context Protocol, el p
 * **Transporte stdio**, con un comando `uv run python -m inciso.mcp_server` que el cliente lanza. HTTP queda para cuando la API se publique, con su propio ADR.
 * **Una herramienta: `buscar_normativa`.**
   * Recibe `pregunta` (texto, de 1 a 1000 caracteres, el mismo límite del ADR-0012) y `cantidad` (de 1 a 5, 5 por defecto). No más de 5: el umbral se midió con el parecido más alto entre 5 fragmentos, y con más fragmentos ese máximo puede subir y dejar pasar preguntas sin respuesta.
-  * Usa la misma búsqueda híbrida del endpoint (ADR-0009) y el mismo umbral de "no encontré" (0,54, ADR-0012): si ningún fragmento lo pasa, devuelve la lista vacía y lo dice, para que el cliente no redacte con normas que no tienen que ver.
+  * Usa la misma búsqueda híbrida del endpoint (ADR-0009) y el mismo umbral de "no encontré" (ADR-0012, revisado en el ADR-0017): si ningún fragmento lo pasa, devuelve la lista vacía y lo dice, para que el cliente no redacte con normas que no tienen que ver.
   * Devuelve una salida estructurada, con esquema: por fragmento, la norma, el artículo, el anexo, el texto completo guardado y el enlace a argentina.gob.ar; y el aviso de que la información es orientativa (ADR-0005).
   * Se anota como de solo lectura, idempotente y de mundo cerrado (`read_only_hint`, `idempotent_hint`, `open_world_hint=False`).
   * Su descripción le pide al modelo del cliente citar el texto tal cual y dar el enlace.

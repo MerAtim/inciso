@@ -1,4 +1,5 @@
 import argparse
+import logging
 from collections.abc import Sequence
 from pathlib import Path
 from typing import ClassVar
@@ -29,12 +30,13 @@ answer = "A mano."
 
 class FakeIndex:
     found: ClassVar[str] = "Artículo 1°"
+    similarity: ClassVar[float] = 0.9
 
     def __init__(self, _: object) -> None:
         pass
 
     async def semantic(self, query: Embedding, limit: int) -> list[tuple[int, float]]:
-        return [(1, 0.9)]
+        return [(1, FakeIndex.similarity)]
 
     async def lexical(self, text: str, limit: int) -> list[int]:
         return [1]
@@ -53,12 +55,25 @@ def fakes(monkeypatch: pytest.MonkeyPatch) -> list[CorpusFixture]:
     monkeypatch.setattr(check_retrieval, "load_corpus", load_corpus)
     monkeypatch.setattr(check_retrieval, "SqlAlchemyFragmentIndex", FakeIndex)
     monkeypatch.setattr(FakeIndex, "found", "Artículo 1°")
+    monkeypatch.setattr(FakeIndex, "similarity", 0.9)
     return loaded
 
 
-def args(tmp_path: Path, fixture_text: str | None = None) -> argparse.Namespace:
+UNANSWERABLE = """
+[[questions]]
+id = "s-001"
+kind = "sin_respuesta"
+question = "¿Cómo se cosechan las zanahorias?"
+expected = []
+answer = "No está."
+"""
+
+
+def args(
+    tmp_path: Path, fixture_text: str | None = None, questions_text: str = QUESTIONS
+) -> argparse.Namespace:
     questions = tmp_path / "questions.toml"
-    questions.write_bytes(QUESTIONS.encode())
+    questions.write_bytes(questions_text.encode())
     fixture = tmp_path / "fixture.json"
     if fixture_text is None:
         fixture_text = to_json(small_fixture(), {})
@@ -84,6 +99,35 @@ async def test_run_fails_below_the_minimum(
 
     assert await check_retrieval.run(args(tmp_path), settings) == 1
     assert "debajo del mínimo" in caplog.text
+
+
+async def test_run_fails_if_an_unanswerable_question_passes_the_threshold(
+    settings: Settings, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """ADR-0017: el umbral tiene que dejar afuera todas las preguntas sin respuesta del set."""
+    FakeIndex.similarity = 0.6
+
+    code = await check_retrieval.run(
+        args(tmp_path, questions_text=QUESTIONS + UNANSWERABLE), settings
+    )
+
+    assert code == 1
+    assert "s-001 no tiene respuesta y pasa el umbral" in caplog.text
+
+
+async def test_run_passes_if_the_unanswerable_question_stays_below(
+    settings: Settings, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    FakeIndex.similarity = 0.5
+    caplog.set_level(logging.INFO, logger="inciso.check_retrieval")
+
+    code = await check_retrieval.run(
+        args(tmp_path, questions_text=QUESTIONS + UNANSWERABLE), settings
+    )
+
+    assert code == 0
+    assert "Con respuesta, debajo del umbral" in caplog.text
+    assert "p-001 (0.500)" in caplog.text
 
 
 async def test_run_reports_a_broken_fixture(
