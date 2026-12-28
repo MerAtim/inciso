@@ -2,7 +2,9 @@
 
 Asistente que responde preguntas sobre la normativa de facturación electrónica argentina y **cita el artículo y el inciso de donde sale cada respuesta**. Si no encuentra la respuesta en la normativa, lo dice en vez de inventarla.
 
-Estado: en desarrollo, fase 3 del [roadmap](docs/roadmap.md): responde con citas verificadas desde la terminal.
+![Inciso responde cuántos días antes o después de la fecha de la factura se puede pedir el CAE, y cita el artículo 9° de la RG 4291/2018](docs/capturas/respuesta-con-citas.png)
+
+Estado: fase 5 del [roadmap](docs/roadmap.md). Responde con citas verificadas desde una página web, por API y como herramienta MCP para asistentes.
 
 ## Por qué
 
@@ -15,32 +17,88 @@ Las respuestas son orientativas y no reemplazan el consejo de un contador.
 * **Búsqueda:** la normativa se parte en fragmentos que respetan su estructura (artículo, inciso) y se indexa en PostgreSQL con pgvector, para buscar por significado y por palabras ([ADR-0003](docs/adr/0003-postgresql-con-pgvector.md)).
 * **Modelos locales:** los modelos de IA corren en la propia máquina con Ollama, sin costo y sin que la pregunta salga de ahí. El código los usa detrás de puertos, así que cambiar de modelo es cambiar un adaptador ([ADR-0002](docs/adr/0002-modelos-de-ia-locales-con-ollama.md)).
 * **Citas verificadas y evaluación:** cada cita se comprueba en código contra los fragmentos recuperados, y un set de preguntas mide la calidad en cada cambio ([ADR-0005](docs/adr/0005-respuestas-con-citas-y-evaluacion.md)).
+* **Seguridad de la IA:** un modelo de amenazas basado en el OWASP Top 10 para LLM, con un test por cada riesgo ([ADR-0010](docs/adr/0010-modelo-de-amenazas-de-la-ia.md)).
 
 ## Stack
 
 * **Backend:** Python 3.15, FastAPI, Pydantic v2, SQLAlchemy 2, `uv`.
+* **Interfaz:** HTML, CSS y JavaScript sin compilar, servidos por la API.
 * **Datos:** PostgreSQL 18 con pgvector.
-* **IA:** Ollama (embeddings y modelo de lenguaje).
-* **Calidad:** pytest, ruff, mypy estricto, import-linter (capas de Clean Architecture), GitHub Actions.
+* **IA:** Ollama (embeddings y modelo de lenguaje), servidor MCP.
+* **Observabilidad:** trazas con OpenTelemetry y Jaeger.
+* **Calidad:** pytest, Playwright, ruff, mypy estricto, import-linter (capas de Clean Architecture), GitHub Actions.
 
 Decisiones y su porqué: [docs/adr](docs/adr/README.md).
 
-## Desarrollo
+## Probarlo de cero
 
-Requisitos: Python 3.15, [uv](https://docs.astral.sh/uv/), Docker y [Ollama](https://ollama.com).
+Desde un clon nuevo hasta la primera pregunta en el navegador. Lleva unos 15 minutos, casi todos en descargar los modelos.
+
+**Requisitos:** Git, Python 3.15, [uv](https://docs.astral.sh/uv/), Docker y [Ollama](https://ollama.com), con unos 8 GB libres para los dos modelos. Corre en CPU: no hace falta placa de video.
+
+**1. Clonar y configurar.** En el `.env`, poné una clave en `POSTGRES_PASSWORD` y la misma en lugar de `<POSTGRES_PASSWORD>` dentro de `INCISO_DATABASE_URL`:
 
 ```bash
-git config core.hooksPath .githooks       # validación de commits y ramas
-cp .env.example .env                      # completar POSTGRES_PASSWORD
-docker compose up --detach --wait db      # PostgreSQL con pgvector
+git clone https://github.com/MerAtim/inciso.git
+cd inciso
+cp .env.example .env
+```
 
+**2. Levantar la base** (PostgreSQL con pgvector) **y crear las tablas:**
+
+```bash
+docker compose up --detach --wait db
 cd backend
 uv sync
-uv run alembic upgrade head              # crea las tablas (ADR-0007)
-uv run python -m inciso.dev_server       # http://127.0.0.1:8000/api/docs
+uv run alembic upgrade head
+```
+
+**3. Cargar la normativa.** El fixture de la CI trae las cuatro normas del corpus ya divididas y con sus vectores, así que no hace falta descargarlas ni calcular nada. De paso mide la búsqueda e imprime una tabla:
+
+```bash
+uv run python -m inciso.check_retrieval
+```
+
+Para descargar la normativa desde argentina.gob.ar en vez de usar el fixture, ver [Desarrollo](#desarrollo).
+
+**4. Descargar los modelos**, con Ollama corriendo (la aplicación de escritorio lo deja corriendo; si no, `ollama serve` en otra terminal). El de vectores pesa 640 MB y el de lenguaje, 6,6 GB:
+
+```bash
+ollama pull qwen3-embedding:0.6b
+ollama pull gemma4:e4b
+```
+
+**5. Levantar la API:**
+
+```bash
+uv run python -m inciso.dev_server
+```
+
+**6. Preguntar** en http://127.0.0.1:8000/. Por ejemplo: "¿Cuántos días antes o después de la fecha de la factura puedo pedir el CAE?". En CPU, la respuesta tarda alrededor de un minuto, casi todo en el modelo de lenguaje. Si la pregunta no está en la normativa cargada, lo dice en unos segundos:
+
+![Inciso responde que no encontró en la normativa cargada un artículo sobre la alícuota de IVA del pan](docs/capturas/no-encontre.png)
+
+**Si algo falla:**
+
+* "El servidor de modelos no está disponible": Ollama no está corriendo, o le falta un modelo (`ollama list`).
+* La API no arranca con un error de `INCISO_DATABASE_URL`: falta completar el `.env`, o la clave no coincide con `POSTGRES_PASSWORD`.
+* El puerto 55433 está ocupado: cambiá `INCISO_DB_PORT` en el `.env` y el puerto de `INCISO_DATABASE_URL`.
+* "No encontré" en todas las preguntas: la normativa no está cargada (paso 3).
+* "Demasiadas consultas seguidas": el límite es de 5 cada 10 minutos por cliente; se cambia en el `.env`.
+
+## Desarrollo
+
+Para trabajar en el código, activá los hooks, que validan los commits y las ramas, y corren los chequeos antes de cada push:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Para usar la normativa descargada de argentina.gob.ar en vez del fixture (con la base levantada, desde `backend/`):
+
+```bash
 uv run python -m inciso.download_corpus  # normativa en data/corpus (unos 40 s)
 uv run python -m inciso.ingest_corpus --from-dir ../data/corpus   # la divide y la guarda en la base
-ollama pull qwen3-embedding:0.6b
 uv run python -m inciso.embed_corpus     # vectores de los fragmentos nuevos (unos 4 min la primera vez)
 ```
 
@@ -91,20 +149,19 @@ uv run python -m inciso.compare_language_models --model qwen3.5:4b --model gemma
 Para hacer una pregunta desde la terminal: responde con citas verificadas o dice "no encontré" ([ADR-0012](docs/adr/0012-umbral-de-no-encontre-y-limites.md)). Necesita la base con el corpus y Ollama con los dos modelos:
 
 ```bash
-ollama pull gemma4:e4b
-uv run python -m inciso.ask "¿Cuántos días tengo para pedir el CAE?"
+uv run python -m inciso.ask "¿Cuántos días antes o después de la fecha de la factura puedo pedir el CAE?"
 ```
 
 Con la API corriendo (`inciso.dev_server`), la misma pregunta va por HTTP. Responde el texto con sus fuentes, o `"found": false` con el motivo; una pregunta vacía o de más de 1000 caracteres da 422:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/consultas -H "Content-Type: application/json" \
-  -d '{"question": "¿Cuántos días tengo para pedir el CAE?"}'
+  -d '{"question": "¿Cuántos días antes o después de la fecha de la factura puedo pedir el CAE?"}'
 ```
 
-Con la API corriendo, la interfaz está en http://127.0.0.1:8000/: una página para preguntar y ver la respuesta con sus citas, o "no encontré" con el motivo. La sirve la misma API, sin otro servidor ni dependencias de JavaScript ([ADR-0015](docs/adr/0015-interfaz-web.md)).
+En Windows, el `curl` de Git Bash puede mandar mal las tildes y la API responde 400: en ese caso, usá la página o `inciso.ask`.
 
-Sus tests manejan un navegador real con Playwright. Sin el navegador instalado se saltean en local; la CI siempre los corre. Para instalarlo (unos 330 MB):
+La interfaz (http://127.0.0.1:8000/) la sirve la misma API, sin otro servidor ni dependencias de JavaScript ([ADR-0015](docs/adr/0015-interfaz-web.md)). Sus tests manejan un navegador real con Playwright. Sin el navegador instalado se saltean en local; la CI siempre los corre. Para instalarlo (unos 330 MB):
 
 ```bash
 uv run playwright install chromium --only-shell
@@ -133,7 +190,7 @@ El asistente lanza el servidor en la misma máquina y le habla por stdio: no se 
 
 **Antes de conectarlo:**
 
-* El `.env` completo y la base levantada (`docker compose up --detach --wait db`), con fragmentos y vectores: el corpus entero (ver Desarrollo) o, para probar, el fixture de la CI, que se carga con `uv run python -m inciso.check_retrieval` desde `backend/`.
+* Los pasos 1 a 3 de [Probarlo de cero](#probarlo-de-cero): el `.env`, la base y la normativa cargada.
 * Ollama corriendo con el modelo de vectores: `ollama pull qwen3-embedding:0.6b`. El modelo de lenguaje no hace falta.
 
 **En Claude Code**, con la ruta absoluta a `backend/` (en Windows, con barras `/`):
