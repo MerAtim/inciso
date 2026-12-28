@@ -89,6 +89,24 @@ class Search(Protocol):
     async def execute(self, question: str, limit: int) -> list[SearchHit]: ...
 
 
+def validate_question(question: str) -> str:
+    """La pregunta sin espacios en los bordes, si cumple los límites (ADR-0012)."""
+    question = question.strip()
+    if not question:
+        msg = "La pregunta está vacía"
+        raise QuestionError(msg)
+    if len(question) > MAX_QUESTION_CHARS:
+        msg = f"La pregunta supera los {MAX_QUESTION_CHARS} caracteres"
+        raise QuestionError(msg)
+    return question
+
+
+def max_similarity(hits: Sequence[SearchHit]) -> float:
+    """El parecido más alto entre los fragmentos recuperados: lo que se compara con el umbral
+    de "no encontré" (ADR-0012)."""
+    return max((h.similarity for h in hits if h.similarity is not None), default=0.0)
+
+
 class AnswerQuestion:
     def __init__(
         self,
@@ -104,16 +122,10 @@ class AnswerQuestion:
         self._clock = clock
 
     async def execute(self, question: str) -> Answer | NotFound:
-        question = question.strip()
-        if not question:
-            msg = "La pregunta está vacía"
-            raise QuestionError(msg)
-        if len(question) > MAX_QUESTION_CHARS:
-            msg = f"La pregunta supera los {MAX_QUESTION_CHARS} caracteres"
-            raise QuestionError(msg)
+        question = validate_question(question)
         started = self._clock()
         hits = await self._search.execute(question, MAX_FRAGMENTS)
-        similarity = max((h.similarity for h in hits if h.similarity is not None), default=0.0)
+        similarity = max_similarity(hits)
         if similarity < self._threshold:
             result: Answer | NotFound = NotFound(NotFoundReason.NO_RELEVANT_FRAGMENT)
         else:
