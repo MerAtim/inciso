@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inciso: normativa de facturación electrónica con citas</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Inciso</h1>
+      <p class="bajada">Preguntá sobre la normativa de facturación electrónica argentina. La respuesta cita el artículo de donde sale; si no está en la normativa, lo dice.</p>
+    </header>
+
+    <form id="consulta" novalidate>
+      <label for="pregunta">Tu pregunta</label>
+      <textarea id="pregunta" name="pregunta" rows="3" maxlength="1000" required
+        aria-describedby="ayuda" placeholder="Por ejemplo: ¿Puedo hacer facturas desde el celular?"></textarea>
+      <p id="ayuda" class="ayuda">Hasta 1000 caracteres. Cada respuesta tarda cerca de un minuto.</p>
+      <button type="submit" id="enviar">Preguntar</button>
+    </form>
+
+    <section id="resultado" aria-live="polite"></section>
+
+    <p class="aviso" id="aviso">Respuesta orientativa, armada con fragmentos de la normativa vigente: no reemplaza el consejo de un contador. Leé el texto citado antes de decidir.</p>
+  </main>
+</body>
+</html>

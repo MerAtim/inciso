@@ -40,7 +40,7 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 * [x] Exponer la búsqueda de normativa como herramienta MCP, para usarla desde cualquier cliente compatible
 
 ## Fase 5: interfaz y observabilidad
-* [ ] Interfaz web mínima para preguntar y ver las citas
+* [x] Interfaz web mínima para preguntar y ver las citas
 * [ ] Trazas con OpenTelemetry de cada consulta: búsqueda, modelo, tiempos (sin el texto de la pregunta)
 
 ## Plan de sprints

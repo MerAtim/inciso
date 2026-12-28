@@ -102,6 +102,14 @@ curl -X POST http://127.0.0.1:8000/api/consultas -H "Content-Type: application/j
   -d '{"question": "¿Cuántos días tengo para pedir el CAE?"}'
 ```
 
+Con la API corriendo, la interfaz está en http://127.0.0.1:8000/: una página para preguntar y ver la respuesta con sus citas, o "no encontré" con el motivo. La sirve la misma API, sin otro servidor ni dependencias de JavaScript ([ADR-0015](docs/adr/0015-interfaz-web.md)).
+
+Sus tests manejan un navegador real con Playwright. Sin el navegador instalado se saltean en local; la CI siempre los corre. Para instalarlo (unos 330 MB):
+
+```bash
+uv run playwright install chromium --only-shell
+```
+
 El endpoint acepta 5 consultas por cliente cada 10 minutos (después, 429) y una consulta en curso a la vez (si hay otra, 503). Los dos tienen `Retry-After` y se cambian en el `.env` ([ADR-0013](docs/adr/0013-limite-de-frecuencia-y-simultaneas.md)).
 
 Para evaluar las respuestas de punta a punta: corre todo el set por el caso de uso completo, con el modelo real, y dice por pregunta si respondió citando lo esperado o dijo "no encontré", y por qué. El último resultado está registrado en [docs/evaluacion-de-respuestas.md](docs/evaluacion-de-respuestas.md). Tarda alrededor de 40 minutos en CPU:
