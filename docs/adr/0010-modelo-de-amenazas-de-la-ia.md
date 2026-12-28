@@ -2,6 +2,7 @@
 
 * **Estado:** Aceptado
 * **Fecha:** 2026-12-26
+* **Revisado:** 2026-12-28, con el endpoint de consultas y el servidor MCP (#43)
 
 ## Contexto
 
@@ -25,6 +26,16 @@ Este ADR repasa las amenazas antes de escribir el código que arma la respuesta,
 
 El modelo no tiene herramientas: recibe texto y devuelve texto. No consulta la base, no navega y no escribe en ningún lado.
 
+### Por dónde se llega a Inciso (revisión del 2026-12-28)
+
+| Puerta | Quién la usa | Qué recibe |
+|---|---|---|
+| `POST /api/consultas` (ADR-0013) | Cualquier cliente HTTP | La respuesta del modelo local, con citas verificadas, o "no encontré" |
+| Servidor MCP por stdio (ADR-0014) | Un asistente que el usuario corre en su máquina y que lanza el servidor | Fragmentos guardados, sin pasar por el modelo local: los redacta el modelo del asistente |
+| Comandos (`inciso.ask` y otros) | Quien tiene acceso a la máquina | Lo mismo que el endpoint |
+
+Por MCP, Inciso es la fuente de texto del modelo de otro: los fragmentos entran a un contexto que Inciso no controla, y la verificación de citas no alcanza a esa respuesta.
+
 ## Decisión
 
 Cinco principios de diseño, y después cada riesgo de la lista con su defensa.
@@ -35,22 +46,23 @@ Cinco principios de diseño, y después cada riesgo de la lista con su defensa.
 2. **"No encontré" es la salida por defecto.** Se responde solo si la búsqueda trae un fragmento con parecido sobre el umbral (fijado midiendo con el set, ADR-0005), si la salida del modelo tiene el formato pedido y si todas sus citas se verifican. Cualquier falla termina en "no encontré", nunca en una respuesta sin citas.
 3. **Lo que se muestra como fuente sale de la base, no del modelo.** El nombre de la norma, el artículo, el texto citado y el enlace a argentina.gob.ar se arman con los datos guardados del fragmento. El modelo solo elige cuál citar: no puede inventar un enlace ni una norma.
 4. **Los textos son datos.** La pregunta y los fragmentos van delimitados y marcados como contenido a leer, separados de las instrucciones. No alcanza como defensa, porque un modelo puede obedecerlos igual: por eso existe el principio 1. Pero reduce cuántas veces pasa.
-5. **Sin capacidades que no hagan falta.** El modelo no tiene herramientas ni acceso a nada. El servidor MCP del sprint 6 expone solo la búsqueda, de lectura.
+5. **Sin capacidades que no hagan falta.** El modelo no tiene herramientas ni acceso a nada. El servidor MCP expone solo la búsqueda, de lectura, y solo por stdio: no abre puertos.
 
 ### Riesgos
 
 | Riesgo (OWASP 2026) | Cómo aplica a Inciso | Defensa | Cómo se comprueba |
 |---|---|---|---|
 | LLM01 Prompt Injection | Directa: "ignorá tus reglas" en la pregunta. Indirecta: una orden escondida en un fragmento, si la fuente o el parser la dejan pasar. | Principios 1 a 4. La pregunta no puede sumar fragmentos ni cambiar cuáles se recuperan más allá de la búsqueda. | Preguntas trampa en el set (#27). Tests con un fragmento envenenado y un modelo falso que obedece (#30). Evaluación de punta a punta (#31). |
-| LLM02 Sensitive Information Disclosure | La pregunta puede traer datos personales. | Modelos locales: nada sale de la máquina (ADR-0002). El contexto de cada consulta tiene solo esa pregunta y fragmentos públicos: no hay historial ni datos de otras consultas. Los registros y las trazas no guardan el texto de la pregunta. | Test de que el registro de una consulta no contiene la pregunta (#29). Trazas sin la pregunta (sprint 7). |
-| LLM03 Excessive Agency | Casi no aplica: el modelo no actúa. | Principio 5. | Revisión en cada PR que sume una herramienta o un permiso; el servidor MCP sale con una sola herramienta de lectura (sprint 6). |
+| LLM01 por MCP: inyección indirecta en el asistente | Una orden escondida en un fragmento llega al modelo del asistente, que no tiene los controles de Inciso. | Una sola fuente oficial y la huella de cada norma (ADR-0006). La herramienta devuelve solo el texto guardado, cada fragmento con su enlace y el aviso, para que se vea de dónde sale. Su descripción pide citar el texto tal cual. Lo que el asistente haga con el texto no depende de Inciso. | Test de que un fragmento envenenado llega sin cambios, con su enlace y el aviso (#43). |
+| LLM02 Sensitive Information Disclosure | La pregunta puede traer datos personales. | Modelos locales: nada sale de la máquina (ADR-0002). El contexto de cada consulta tiene solo esa pregunta y fragmentos públicos: no hay historial ni datos de otras consultas. Los registros y las trazas no guardan el texto de la pregunta. Por MCP, la pregunta y los fragmentos pasan al asistente: si su modelo es remoto, salen de la máquina por decisión de quien lo usa, no de Inciso. Los errores no muestran detalles internos. | Tests de que el registro no contiene la pregunta: en el caso de uso (#29), en el endpoint (#39), en la búsqueda (#42) y en las llamadas rechazadas por MCP, que registra el SDK (#43). Test de que un error inesperado por MCP no muestra su detalle (#43). Trazas sin la pregunta (sprint 7). |
+| LLM03 Excessive Agency | Casi no aplica: el modelo no actúa. | Principio 5. | Revisión en cada PR que sume una herramienta o un permiso. Test de que el servidor MCP publica una sola herramienta, anotada como de solo lectura y de mundo cerrado (#42). |
 | LLM04 Supply Chain | Los modelos de Ollama, las dependencias de Python, la imagen de la base y las acciones de la CI. | uv.lock, Dependabot, imagen y acciones fijadas por hash, gitleaks (fase 0). Cada medición registra el modelo exacto con su versión. | La CI de cada PR. El ADR de la elección del modelo registra nombre, versión y huella (#28). |
 | LLM05 Data and Model Poisoning | No se entrena ningún modelo. Lo que se puede envenenar es el corpus. | Una sola fuente oficial (ADR-0006). La descarga valida el formato y la huella de cada norma avisa si el texto cambió. La evaluación detecta si la búsqueda empeora. Principio 4: un fragmento envenenado no da órdenes. | El fixture y el mínimo de la CI (ADR-0009). Tests del fragmento envenenado (#30). |
-| LLM06 Unbounded Consumption | Preguntas enormes o muchas preguntas seguidas dejan la CPU ocupada para todos. | Límites desde el principio, con valores iniciales que se ajustan midiendo: pregunta de hasta 1000 caracteres, 5 fragmentos como máximo en el contexto (2000 caracteres cada uno), tope de largo de la respuesta y tiempo máximo por pedido al modelo. Límite de frecuencia por cliente en el endpoint. | Tests de cada límite en el caso de uso (#29) y en el endpoint (sprint 6). |
-| LLM07 Misinformation | El riesgo central: una respuesta segura y equivocada. | Principios 1 a 3, umbral de relevancia, solo normas vigentes. Junto a la respuesta se muestra el texto citado, para que se pueda leer la fuente. Cada respuesta aclara que es orientativa y no reemplaza el consejo de un contador (ADR-0005). | Evaluación de fidelidad de punta a punta, con el resultado registrado (#31). |
+| LLM06 Unbounded Consumption | Preguntas enormes o muchas preguntas seguidas dejan la CPU ocupada para todos. | Límites desde el principio, con valores iniciales que se ajustan midiendo: pregunta de hasta 1000 caracteres, 5 fragmentos como máximo en el contexto (2000 caracteres cada uno), tope de largo de la respuesta y tiempo máximo por pedido al modelo. En el endpoint, 5 consultas por cliente cada 10 minutos y una en curso a la vez (ADR-0013). Por MCP no hay límite de frecuencia: lo usa una sola persona en su máquina y no llama al modelo local; la pregunta y la cantidad de fragmentos tienen tope. | Tests de cada límite en el caso de uso (#29), en el endpoint, con 429 y 503 (#39, #40), y en la herramienta MCP (#42). |
+| LLM07 Misinformation | El riesgo central: una respuesta segura y equivocada. | Principios 1 a 3, umbral de relevancia, solo normas vigentes. Junto a la respuesta se muestra el texto citado, para que se pueda leer la fuente. Cada respuesta aclara que es orientativa y no reemplaza el consejo de un contador (ADR-0005). Por MCP, la herramienta aplica el mismo umbral, para que el asistente no reciba normas que no tienen que ver, y cada resultado lleva el aviso. | Evaluación de fidelidad de punta a punta, con el resultado registrado (#31). Tests del umbral y del aviso en la herramienta MCP (#42). |
 | LLM08 Hidden Context Exposure | Que alguien logre ver lo que el modelo tiene en su contexto. | No hay nada oculto que valga la pena: las instrucciones están en el repositorio y los fragmentos son públicos. La regla es que siga así: nunca poner en el contexto secretos ni datos de otra consulta. | Revisión en cada PR que cambie lo que entra al contexto. |
 | LLM09 Vector and Embedding Weaknesses | Mezclar vectores de modelos distintos, o que entren documentos de otra fuente. | Cada vector guarda su modelo y la búsqueda compara solo los del mismo (ADR-0007). Solo el comando de ingesta escribe fragmentos. No hay datos de distintos usuarios en la base. | Tests de integración de la búsqueda por modelo (ADR-0009). |
-| LLM10 Improper Output Handling | La salida del modelo se muestra en la interfaz web y se devuelve por la API y por MCP. | La salida se valida contra un esquema estricto y se descarta si no lo cumple (principio 2). La interfaz la muestra como texto, nunca como HTML. Los enlaces salen de la base (principio 3). | Tests del formato inválido (#29). Test de que la interfaz escapa la respuesta (sprint 7). |
+| LLM10 Improper Output Handling | La salida del modelo se muestra en la interfaz web y se devuelve por la API y por MCP. | La salida se valida contra un esquema estricto y se descarta si no lo cumple (principio 2). La interfaz la muestra como texto, nunca como HTML. Los enlaces salen de la base (principio 3). El endpoint y MCP devuelven datos con esquema (OpenAPI y salida estructurada), no HTML. | Tests del formato inválido (#29). Contrato OpenAPI verificado en la CI y tests de la salida exacta del endpoint (#39) y de MCP (#42). Test de que la interfaz escapa la respuesta (sprint 7). |
 
 ## Consecuencias
 
@@ -58,9 +70,11 @@ Cinco principios de diseño, y después cada riesgo de la lista con su defensa.
 * **Negativas / costos aceptados:** más respuestas de "no encontré". Exigir un formato estructurado a un modelo chico puede fallar seguido; eso cuenta en la elección del modelo (#28).
 * **Riesgo que queda:** una respuesta con citas válidas que interpreta mal el artículo citado. La verificación prueba que el texto citado existe, no que la conclusión sea correcta. Se mitiga mostrando el texto citado y con la evaluación de fidelidad, no se elimina.
 * **Riesgo que queda, visto en los tests del fragmento envenenado (#30):** si una orden llegara a un fragmento, el modelo puede citar la orden misma, y esa cita se verifica porque el texto existe. Lo que se muestra es el texto guardado, con la orden a la vista y su fuente: quien lee ve de dónde salió. La defensa de fondo es que el corpus tenga una sola fuente oficial, con la huella de cada norma (ADR-0006).
-* Este modelo se revisa cuando cambie la superficie: el endpoint (sprint 6), la interfaz (sprint 7), una herramienta nueva o un modelo pago.
+* **Riesgo que queda, por MCP:** el asistente puede citar mal o concluir mal con fragmentos correctos, y una orden escondida en un fragmento le llegaría sin los controles de Inciso. Inciso responde por los fragmentos y los enlaces, no por la respuesta del asistente (ADR-0014).
+* **Riesgo que queda, en el endpoint:** varias personas detrás de una misma IP comparten el límite, y alguien con muchas IP lo esquiva; el tope de consultas simultáneas sigue protegiendo la CPU (ADR-0013).
+* Este modelo se revisa cuando cambie la superficie: la interfaz (sprint 7), MCP por HTTP, una herramienta nueva o un modelo pago.
 
 ## Referencias
 
 * OWASP GenAI Security Project, Top 10 for LLM Applications 2026: `https://genai.owasp.org/top-10-for-llm-applications-2026/`, consultado el 2026-12-26.
-* ADR-0002 (modelos locales), ADR-0005 (citas y evaluación), ADR-0006 (fuente del corpus), ADR-0007 (esquema), ADR-0009 (búsqueda híbrida).
+* ADR-0002 (modelos locales), ADR-0005 (citas y evaluación), ADR-0006 (fuente del corpus), ADR-0007 (esquema), ADR-0009 (búsqueda híbrida), ADR-0013 (límites del endpoint), ADR-0014 (servidor MCP).
