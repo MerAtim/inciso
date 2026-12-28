@@ -110,6 +110,35 @@ Para evaluar las respuestas de punta a punta: corre todo el set por el caso de u
 uv run python -m inciso.evaluate_answers --details ../data/respuestas.json
 ```
 
+## Usarlo desde un asistente (MCP)
+
+Inciso publica la búsqueda como herramienta MCP, el protocolo con el que un asistente usa herramientas externas ([ADR-0014](docs/adr/0014-servidor-mcp.md)). La herramienta, `buscar_normativa`, recibe una pregunta y devuelve hasta 5 fragmentos de la normativa vigente, cada uno con su norma, artículo, texto completo y enlace a argentina.gob.ar. Redacta el modelo del asistente; Inciso no usa su modelo de lenguaje para esto, así que responde en menos de un segundo.
+
+El asistente lanza el servidor en la misma máquina y le habla por stdio: no se abre ningún puerto.
+
+**Antes de conectarlo:**
+
+* El `.env` completo y la base levantada (`docker compose up --detach --wait db`), con fragmentos y vectores: el corpus entero (ver Desarrollo) o, para probar, el fixture de la CI, que se carga con `uv run python -m inciso.check_retrieval` desde `backend/`.
+* Ollama corriendo con el modelo de vectores: `ollama pull qwen3-embedding:0.6b`. El modelo de lenguaje no hace falta.
+
+**En Claude Code**, con la ruta absoluta a `backend/` (en Windows, con barras `/`):
+
+```bash
+claude mcp add inciso -- uv --directory /ruta/a/inciso/backend run python -m inciso.mcp_server
+```
+
+Otros clientes usan la misma orden en su configuración: el comando `uv` con esos argumentos. `--directory` hace que el servidor corra desde `backend/`, que es donde encuentra el `.env`.
+
+**Para probarlo**, pedile al asistente algo como: "Usá buscar_normativa: ¿cuántos días antes o después de la fecha de la factura puedo pedir el CAE?". La herramienta devuelve el artículo 9° de la RG 4291/2018 y el 5° de la RG 4367/2018, con sus enlaces, y el asistente responde citándolos. Si la pregunta no tiene que ver con la normativa cargada, devuelve `encontrado: false` y la descripción de la herramienta le pide al asistente que no responda de memoria.
+
+**Si algo falla:**
+
+* "El servidor de modelos no está disponible": Ollama no está corriendo, o no tiene el modelo de vectores.
+* El asistente no puede iniciar el servidor: revisá la ruta de `--directory`, y que `uv` esté en el PATH del asistente; si no, poné la ruta completa de `uv`.
+* Error de conexión a la base: la base no está levantada, o el `.env` no tiene `INCISO_DATABASE_URL`.
+
+Si el asistente usa un modelo en la nube, la pregunta y los fragmentos salen de tu máquina hacia ese servicio ([ADR-0010](docs/adr/0010-modelo-de-amenazas-de-la-ia.md)).
+
 ## Convenciones
 
 * Commits: Conventional Commits con la descripción en español. Se validan con un hook local y en la CI.
