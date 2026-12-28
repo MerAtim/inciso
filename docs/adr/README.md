@@ -17,3 +17,4 @@
 | [0013](0013-limite-de-frecuencia-y-simultaneas.md) | Límite de frecuencia y de consultas simultáneas | Aceptado | 2026-12-28 |
 | [0014](0014-servidor-mcp.md) | Servidor MCP con la búsqueda de normativa | Aceptado | 2026-12-28 |
 | [0015](0015-interfaz-web.md) | Interfaz web | Aceptado | 2026-12-28 |
+| [0016](0016-trazas-con-opentelemetry.md) | Trazas con OpenTelemetry | Aceptado | 2026-12-28 |

@@ -41,7 +41,7 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 
 ## Fase 5: interfaz y observabilidad
 * [x] Interfaz web mínima para preguntar y ver las citas
-* [ ] Trazas con OpenTelemetry de cada consulta: búsqueda, modelo, tiempos (sin el texto de la pregunta)
+* [x] Trazas con OpenTelemetry de cada consulta: búsqueda, modelo, tiempos (sin el texto de la pregunta)
 
 ## Plan de sprints
 

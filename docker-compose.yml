@@ -20,5 +20,16 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # Visor de trazas (ADR-0016). Solo arranca con su perfil:
+  #   docker compose --profile trazas up --detach jaeger
+  # Guarda en memoria: las trazas se pierden al pararlo.
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0@sha256:3823829974ccfc2485d2e48b165579091f32295022ae80ca49704e2f4834116e
+    profiles: [trazas]
+    ports:
+      # Solo en la máquina local: la interfaz web y la entrada OTLP por HTTP.
+      - "127.0.0.1:16686:16686"
+      - "127.0.0.1:4318:4318"
+
 volumes:
   pgdata:

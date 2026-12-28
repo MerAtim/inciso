@@ -18,6 +18,8 @@ dependencies = [
     "alembic>=1.19.2",
     "pgvector>=0.5.1",
     "mcp>=2.4.1",
+    "opentelemetry-sdk>=1.46.2",
+    "opentelemetry-exporter-otlp-proto-http>=1.46.2",
 ]
 
 [build-system]
