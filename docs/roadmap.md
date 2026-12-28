@@ -117,6 +117,8 @@ Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son 
 
 **Terminado cuando:** un cliente MCP consulta la normativa y recibe fragmentos con su norma y artículo.
 
+**Cierre (2026-12-28):** salió completo y se cumple el criterio: Claude Code, conectado siguiendo la guía del README, consultó la normativa y recibió los fragmentos con su norma, artículo y enlace; ante una pregunta fuera de tema dijo que no estaba en la normativa cargada. El endpoint `POST /api/consultas` responde con citas verificadas o "no encontré", con 5 consultas por cliente cada 10 minutos y una en curso a la vez (ADR-0013). El servidor MCP usa el SDK oficial por stdio y publica una sola herramienta de lectura, `buscar_normativa`, que devuelve fragmentos sin pasar por el modelo local, con el mismo umbral, en menos de un segundo (ADR-0014). El modelo de amenazas cubre las dos puertas nuevas, cada riesgo nuevo con su test (ADR-0010). Queda abierto: por MCP redacta el modelo del asistente, y la verificación de citas de Inciso no lo alcanza; y el margen del umbral es chico en las dos direcciones, con una pregunta corta sin respuesta que pasa (el CAEA) y una con respuesta que no (el ejemplo del README), anotadas en el #46.
+
 ### Sprint 7: interfaz y trazas
 * Interfaz web mínima para preguntar y ver las citas
 * Trazas con OpenTelemetry de cada consulta, sin el texto de la pregunta
