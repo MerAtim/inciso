@@ -1,0 +1,188 @@
+/* Interfaz de Inciso. Sin fuentes ni archivos de otro dominio (ADR-0015). */
+:root {
+  color-scheme: light dark;
+  --fondo: #f8f7f3;
+  --superficie: #ffffff;
+  --texto: #1d2125;
+  --tenue: #4f565e;
+  --borde: #c9ccd0;
+  --acento: #0b5873;
+  --acento-texto: #ffffff;
+  --error: #9b1c1c;
+  --cita: #eef3f5;
+  --foco: #c2410c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #15181b;
+    --superficie: #1d2125;
+    --texto: #e8eaec;
+    --tenue: #aab1b8;
+    --borde: #474e56;
+    --acento: #7cc4dd;
+    --acento-texto: #0d1b21;
+    --error: #ffa3a3;
+    --cita: #22292e;
+    --foco: #fdba74;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 4rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.25rem;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.375rem;
+}
+
+h3 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.0625rem;
+}
+
+.bajada {
+  margin: 0.5rem 0 2rem;
+  color: var(--tenue);
+}
+
+form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  background: var(--superficie);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.ayuda {
+  margin: 0;
+  color: var(--tenue);
+  font-size: 0.9375rem;
+}
+
+button {
+  justify-self: start;
+  padding: 0.625rem 1.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--acento);
+  color: var(--acento-texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+#resultado {
+  margin-top: 2.5rem;
+}
+
+#resultado:empty {
+  display: none;
+}
+
+.respuesta {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.fuentes {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.fuente + .fuente {
+  margin-top: 1rem;
+}
+
+.fuente-titulo {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+}
+
+a {
+  color: var(--acento);
+  text-underline-offset: 0.15em;
+}
+
+blockquote {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--acento);
+  border-radius: 0 0.375rem 0.375rem 0;
+  background: var(--cita);
+  white-space: pre-line;
+}
+
+.mensaje {
+  margin: 0;
+}
+
+.error {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.espera {
+  color: var(--tenue);
+}
+
+.aviso {
+  margin: 3rem 0 0;
+  color: var(--tenue);
+  font-size: 0.9375rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--borde);
+}
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

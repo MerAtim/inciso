@@ -28,6 +28,7 @@ from inciso.normativa.infrastructure.ollama_embedding_model import (
     prefixes_for,
 )
 from inciso.normativa.infrastructure.sql_fragment_index import SqlAlchemyFragmentIndex
+from inciso.web import add_web
 
 API_PREFIX = "/api"
 
@@ -96,6 +97,7 @@ def create_app(
     )
     app.include_router(health_router, prefix=API_PREFIX)
     app.include_router(answering_router, prefix=API_PREFIX)
+    add_web(app, docs_url=app.docs_url)
     return app
 
 

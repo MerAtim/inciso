@@ -129,6 +129,21 @@ jobs:
       - name: Migraciones de ida y de vuelta
         run: bash ../scripts/check-backend.sh migrations
 
+      # Los tests de la interfaz manejan un navegador real (ADR-0015). Se guarda en la caché
+      # por versión de Playwright; las bibliotecas del sistema que pide se instalan siempre.
+      - name: Versión de Playwright
+        id: playwright
+        run: echo "version=$(uv run python -c 'from importlib.metadata import version; print(version("playwright"))')" >> "$GITHUB_OUTPUT"
+
+      - name: Caché del navegador
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Instalar el navegador
+        run: uv run playwright install --with-deps --only-shell chromium
+
       - name: Tests con cobertura
         run: bash ../scripts/check-backend.sh tests
 
