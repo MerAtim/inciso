@@ -36,7 +36,7 @@ La fase 4 expone la búsqueda de normativa por MCP (Model Context Protocol, el p
   * Devuelve una salida estructurada, con esquema: por fragmento, la norma, el artículo, el anexo, el texto completo guardado y el enlace a argentina.gob.ar; y el aviso de que la información es orientativa (ADR-0005).
   * Se anota como de solo lectura, idempotente y de mundo cerrado (`read_only_hint`, `idempotent_hint`, `open_world_hint=False`).
   * Su descripción le pide al modelo del cliente citar el texto tal cual y dar el enlace.
-* **Dónde vive:** la herramienta, en la capa api de normativa, sin lógica propia; el comando arma las piezas, como `inciso.ask`. Por stdio, la salida estándar es del protocolo: los registros van a la salida de errores y no guardan la pregunta (ADR-0010).
+* **Dónde vive:** la herramienta, en la capa api de answering, junto al endpoint y sin lógica propia; la búsqueda con el umbral, en un caso de uso de answering (`FindFragments`), porque el umbral de "no encontré" es de ese módulo. El comando arma las piezas, como `inciso.ask`. Por stdio, la salida estándar es del protocolo: los registros van a la salida de errores y no guardan la pregunta (ADR-0010).
 
 ## Consecuencias
 

@@ -37,7 +37,7 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 * [x] Endpoint de consultas con límites de tamaño y de frecuencia
 
 ## Fase 4: servidor MCP
-* [ ] Exponer la búsqueda de normativa como herramienta MCP, para usarla desde cualquier cliente compatible
+* [x] Exponer la búsqueda de normativa como herramienta MCP, para usarla desde cualquier cliente compatible
 
 ## Fase 5: interfaz y observabilidad
 * [ ] Interfaz web mínima para preguntar y ver las citas
