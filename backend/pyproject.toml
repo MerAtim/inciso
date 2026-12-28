@@ -17,6 +17,7 @@ dependencies = [
     "httptools>=0.9.0",
     "alembic>=1.19.2",
     "pgvector>=0.5.1",
+    "mcp>=2.4.1",
 ]
 
 [build-system]
