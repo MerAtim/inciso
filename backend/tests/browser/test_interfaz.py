@@ -201,3 +201,14 @@ def test_works_with_the_keyboard_only(page: Page, live_app: LiveApp) -> None:
 
     expect(page.locator("#resultado")).to_contain_text("Cinco días corridos.")
     expect(page.locator("#resultado")).to_have_attribute("aria-live", "polite")
+
+
+def test_another_page_cannot_frame_it(page: Page, live_app: LiveApp) -> None:
+    """Clickjacking: con frame-ancestors 'none', el navegador no carga la página en un marco."""
+    other = page.context.new_page()
+    other.set_content(f'<iframe src="{live_app.url}/"></iframe>')
+    frame = other.frames[1]
+    frame.wait_for_load_state()
+
+    assert frame.locator("#consulta").count() == 0
+    assert frame.url != f"{live_app.url}/"
