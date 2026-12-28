@@ -6,12 +6,15 @@ from importlib.metadata import version
 
 import httpx2
 from fastapi import FastAPI
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.trace import Tracer
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from inciso.answering.api.limits import ConcurrencyLimit, QueryLimits, RateLimiter
 from inciso.answering.api.router import Answerer
 from inciso.answering.api.router import router as answering_router
-from inciso.answering.application.answer_question import AnswerQuestion
+from inciso.answering.application.answer_question import AnswerQuestion, Search
+from inciso.answering.application.language_model import LanguageModel
 from inciso.answering.infrastructure.ollama_language_model import OllamaLanguageModel
 from inciso.config import Settings, get_settings
 from inciso.health.api.router import router as health_router
@@ -22,12 +25,22 @@ from inciso.health.application.check_readiness import (
 )
 from inciso.health.infrastructure.database_probe import SqlAlchemyDatabaseProbe
 from inciso.health.infrastructure.ollama_probe import OllamaProbe
-from inciso.normativa.application.search_normativa import SearchNormativa
+from inciso.normativa.application.embedding_model import EmbeddingModel
+from inciso.normativa.application.search_normativa import FragmentIndex, SearchNormativa
 from inciso.normativa.infrastructure.ollama_embedding_model import (
     OllamaEmbeddingModel,
     prefixes_for,
 )
 from inciso.normativa.infrastructure.sql_fragment_index import SqlAlchemyFragmentIndex
+from inciso.tracing import (
+    TRACER_NAME,
+    TracedAnswerer,
+    TracedEmbeddingModel,
+    TracedFragmentIndex,
+    TracedLanguageModel,
+    TracedSearch,
+    tracer_provider,
+)
 from inciso.web import add_web
 
 API_PREFIX = "/api"
@@ -39,10 +52,13 @@ def create_app(
     database_probe: DatabaseProbe | None = None,
     model_server_probe: ModelServerProbe | None = None,
     answer_question: Answerer | None = None,
+    traces: TracerProvider | None = None,
 ) -> FastAPI:
-    """Crea la aplicación. Los `*_probe` y `answer_question` permiten reemplazar las
-    dependencias en tests."""
+    """Crea la aplicación. Los `*_probe`, `answer_question` y `traces` permiten reemplazar
+    las dependencias en tests."""
     settings = settings or get_settings()
+    traces = traces or tracer_provider(settings)
+    tracer = traces.get_tracer(TRACER_NAME) if traces is not None else None
 
     engine: AsyncEngine | None = None
     ollama_client: httpx2.AsyncClient | None = None
@@ -69,7 +85,9 @@ def create_app(
     if model_server_probe is None:
         model_server_probe = OllamaProbe(get_ollama_client())
     if answer_question is None:
-        answer_question = _answer_question(settings, get_engine(), get_ollama_client())
+        answer_question = _answer_question(settings, get_engine(), get_ollama_client(), tracer)
+    if tracer is not None:
+        answer_question = TracedAnswerer(answer_question, tracer)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -78,6 +96,8 @@ def create_app(
             await engine.dispose()
         if ollama_client is not None:
             await ollama_client.aclose()
+        if traces is not None:
+            traces.shutdown()
 
     # En producción no se publica la documentación interactiva: menos superficie de ataque.
     docs_enabled = not settings.is_production
@@ -102,11 +122,17 @@ def create_app(
 
 
 def _answer_question(
-    settings: Settings, engine: AsyncEngine, client: httpx2.AsyncClient
+    settings: Settings, engine: AsyncEngine, client: httpx2.AsyncClient, tracer: Tracer | None
 ) -> AnswerQuestion:
     name = settings.embedding_model
-    embeddings = OllamaEmbeddingModel(client, name, prefixes=prefixes_for(name))
-    return AnswerQuestion(
-        SearchNormativa(embeddings, SqlAlchemyFragmentIndex(engine)),
-        OllamaLanguageModel(client, settings.language_model),
-    )
+    embeddings: EmbeddingModel = OllamaEmbeddingModel(client, name, prefixes=prefixes_for(name))
+    index: FragmentIndex = SqlAlchemyFragmentIndex(engine)
+    model: LanguageModel = OllamaLanguageModel(client, settings.language_model)
+    if tracer is not None:
+        embeddings = TracedEmbeddingModel(embeddings, tracer)
+        index = TracedFragmentIndex(index, tracer)
+        model = TracedLanguageModel(model, tracer)
+    search: Search = SearchNormativa(embeddings, index)
+    if tracer is not None:
+        search = TracedSearch(search, tracer)
+    return AnswerQuestion(search, model)

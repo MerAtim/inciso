@@ -112,6 +112,13 @@ uv run playwright install chromium --only-shell
 
 El endpoint acepta 5 consultas por cliente cada 10 minutos (después, 429) y una consulta en curso a la vez (si hay otra, 503). Los dos tienen `Retry-After` y se cambian en el `.env` ([ADR-0013](docs/adr/0013-limite-de-frecuencia-y-simultaneas.md)).
 
+Para ver dónde se va el tiempo de cada consulta, con trazas de OpenTelemetry ([ADR-0016](docs/adr/0016-trazas-con-opentelemetry.md)): un tramo por paso, con sus tiempos y sin el texto de la pregunta. Con `INCISO_TRACING=console` salen por la salida de errores; con `otlp`, van a Jaeger:
+
+```bash
+docker compose --profile trazas up --detach jaeger   # visor en http://127.0.0.1:16686
+INCISO_TRACING=otlp uv run python -m inciso.dev_server
+```
+
 Para evaluar las respuestas de punta a punta: corre todo el set por el caso de uso completo, con el modelo real, y dice por pregunta si respondió citando lo esperado o dijo "no encontré", y por qué. El último resultado está registrado en [docs/evaluacion-de-respuestas.md](docs/evaluacion-de-respuestas.md). Tarda alrededor de 40 minutos en CPU:
 
 ```bash

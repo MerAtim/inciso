@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     rate_limit_requests: int = Field(default=5, gt=0)
     rate_limit_window_seconds: int = Field(default=600, gt=0)
     max_concurrent_queries: int = Field(default=1, gt=0)
+    # Trazas de cada consulta (ADR-0016): apagadas, a la consola, o por OTLP a un visor como
+    # el Jaeger del compose.
+    tracing: Literal["off", "console", "otlp"] = "off"
+    otlp_endpoint: HttpUrl = HttpUrl("http://127.0.0.1:4318/v1/traces")
 
     @field_validator("database_url")
     @classmethod
