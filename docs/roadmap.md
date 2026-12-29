@@ -43,6 +43,9 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 * [x] Interfaz web mínima para preguntar y ver las citas
 * [x] Trazas con OpenTelemetry de cada consulta: búsqueda, modelo, tiempos (sin el texto de la pregunta)
 
+## Fase 6: relevancia
+* [x] Medir un reordenador de fragmentos contra el parecido de vectores: no se suma por ahora (ADR-0018)
+
 ## Plan de sprints
 
 Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son la referencia: si un sprint se corre, se corren los que siguen, y lo que no entra vuelve al siguiente en vez de estirar el sprint.
@@ -61,6 +64,7 @@ Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son 
 | 5 | 1 al 12 de marzo | Responder con citas verificadas o decir "no encontré" |
 | 6 | 15 al 26 de marzo | Abrir las consultas: endpoint con límites y servidor MCP |
 | 7 | 29 de marzo al 9 de abril | Interfaz web y trazas: Inciso completo |
+| 8 | 12 al 23 de abril | Reordenar los fragmentos para separar mejor lo que responde de lo que no |
 
 ### Sprint 1: cierre de la fase 0 y descarga
 * Chequeo de salud de Ollama en readiness
@@ -127,3 +131,12 @@ Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son 
 **Terminado cuando:** alguien que clona el repositorio sigue el README y hace su primera pregunta.
 
 **Cierre (2026-12-29):** salió completo y se cumple el criterio: siguiendo el README desde un clon limpio, con una base nueva, la primera pregunta tuvo respuesta con citas en unos 70 segundos, y una fuera de tema dio "no encontré" en 4. La interfaz web es una sola página servida por la misma API, sin dependencias de JavaScript, que muestra el texto con `textContent` y solo enlaza a argentina.gob.ar, con cabeceras que bloquean scripts ajenos y que la incrusten en otra página (ADR-0015). Las trazas de OpenTelemetry muestran cuánto tarda cada paso de una consulta sin guardar la pregunta ni la respuesta, y se ven en Jaeger con el perfil `trazas` de Docker Compose (ADR-0016): el modelo de lenguaje se lleva casi todo el minuto. El modelo de amenazas cubre la página y las trazas, cada riesgo nuevo con su test (ADR-0010). El umbral de "no encontré" pasó a 0,554 con preguntas cortas y con datos de quien pregunta en el set, y la CI falla si una pregunta sin respuesta lo pasa (ADR-0017). Queda abierto: el margen del umbral es de 0,003 de cada lado y tres preguntas con respuesta quedan debajo, entre ellas la que empieza con el nombre de quien pregunta; un control que compare pregunta y fragmento con más precisión es el paso siguiente. Y el código verifica las citas, no el resto del texto de la respuesta.
+
+### Sprint 8: reordenador
+* ADR del reordenador, elegido midiendo
+* Puerto `Reranker` y adaptador
+* Reordenador medido en la CI
+* Umbral de "no encontré" con el puntaje del reordenador
+* Modelo de amenazas, evaluación de punta a punta y README con el reordenador
+
+**Terminado cuando:** el "no encontré" deja afuera las preguntas sin respuesta del set con más margen que el parecido de vectores, o queda medido por qué no.
