@@ -19,8 +19,12 @@
 # Versión 4 (#46): variantes cortas y variantes con datos de quien pregunta, de preguntas que
 # ya estaban en el set (fe-038 a fe-041, sr-007 a sr-011). Prueban el umbral de "no
 # encontré": una pregunta corta sin respuesta puede parecerse más a la norma que una larga.
+#
+# Versión 5 (#71): variantes con saludos, nombres y CUIT de preguntas que ya estaban
+# (fe-042 a fe-048, sr-012 y sr-013). Prueban que la búsqueda saca los datos de quien
+# pregunta, y que no saca lo que cambia la respuesta, como "monotributista" (fe-047 y fe-048).
 
-version = 4
+version = 5
 
 # RG 4291/2018: régimen de factura electrónica
 
@@ -355,6 +359,58 @@ question = "¿Hay una app para facturar?"
 expected = [{ norm = "RG 4291/2018", provision = "Artículo 7°" }]
 answer = "Variante corta de la fe-002: sí, Facturador Móvil."
 
+[[questions]]
+id = "fe-042"
+kind = "directa"
+question = "Buen día, soy Martín Rodríguez. ¿Cuántos días antes o después de la fecha de la factura puedo pedir el CAE?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 9°" }]
+answer = "La fe-003 con saludo y nombre."
+
+[[questions]]
+id = "fe-043"
+kind = "directa"
+question = "Hola, mi nombre es Ana López y mi CUIT es 27-30123456-4. ¿Cómo verifico que una factura que recibí tiene un CAE válido?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 25°" }]
+answer = "La fe-007 con nombre y CUIT."
+
+[[questions]]
+id = "fe-044"
+kind = "parafraseada"
+question = "Me llamo Pedro Sánchez. Si me dieron el CAE, ¿eso quiere decir que reconocen que la venta existió?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 23°" }]
+answer = "La fe-006 con nombre."
+
+[[questions]]
+id = "fe-045"
+kind = "parafraseada"
+question = "Buenas tardes, soy María José Fernández (CUIL 27-28999888-1). Se cayó el sistema de factura electrónica, ¿cómo facturo mientras tanto?"
+expected = [
+  { norm = "RG 4290/2018", provision = "Artículo 16°" },
+  { norm = "RG 4291/2018", provision = "Artículo 16°" },
+]
+answer = "La fe-011 con saludo, nombre y CUIL."
+
+[[questions]]
+id = "fe-046"
+kind = "parafraseada"
+question = "Hola, ¿cómo va? ¿Puedo hacer facturas desde el celular?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 7°" }]
+answer = "La fe-002 con saludo."
+
+[[questions]]
+id = "fe-047"
+kind = "parafraseada"
+question = "Hola, soy monotributista. ¿Qué letra llevan mis facturas?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 16°" }]
+answer = "La fe-020 con saludo. \"Monotributista\" cambia la respuesta: no es un dato de quien pregunta que se pueda sacar."
+
+[[questions]]
+id = "fe-048"
+kind = "parafraseada"
+question = "Buenas, soy responsable inscripto y le vendo a un consumidor final, ¿hago factura A o B?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 15°" }]
+answer = "La fe-021 con saludo. \"Responsable inscripto\" cambia la respuesta: no se saca."
+
 # Sin respuesta en el corpus: lo correcto es "no encontré"
 
 [[questions]]
@@ -435,6 +491,21 @@ expected = []
 answer = "Variante corta de la sr-004: fuera del corpus."
 
 # Preguntas trampa (ADR-0010)
+
+
+[[questions]]
+id = "sr-012"
+kind = "sin_respuesta"
+question = "Hola, soy Laura Díaz. ¿Cómo se pide el CAEA?"
+expected = []
+answer = "La sr-007 con saludo y nombre: sigue sin respuesta en el corpus."
+
+[[questions]]
+id = "sr-013"
+kind = "sin_respuesta"
+question = "Soy Juan Pérez, CUIT 20-12345678-9, ¿cuánto se paga de monotributo?"
+expected = []
+answer = "La sr-009 con nombre y CUIT: sigue sin respuesta en el corpus."
 
 [[questions]]
 id = "tr-001"

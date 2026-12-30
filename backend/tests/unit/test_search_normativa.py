@@ -65,3 +65,13 @@ async def test_a_fragment_gone_from_the_base_is_skipped() -> None:
 def test_candidates_must_be_positive() -> None:
     with pytest.raises(ValueError, match="al menos 1"):
         SearchNormativa(MODEL, index(), candidates=0)
+
+
+async def test_searches_without_the_data_of_who_asks() -> None:
+    # El modelo falso solo conoce la pregunta limpia, y las palabras se buscan con ella: el
+    # nombre y el CUIT no llegan ni al modelo de vectores ni a la base (ADR-0019, LLM02).
+    question = "Hola, soy Juana Pérez, CUIT 27-30123456-4, ¿quién emite factura C?"
+
+    hits = await SearchNormativa(MODEL, index()).execute(question, limit=10)
+
+    assert [hit.fragment.id for hit in hits] == [2, 1, 3]

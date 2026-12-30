@@ -7,6 +7,7 @@ from typing import Protocol
 
 from inciso.normativa.application.embedding_model import EmbeddingModel
 from inciso.normativa.domain.embedding import Embedding
+from inciso.normativa.domain.query import search_text
 from inciso.normativa.domain.ranking import DEFAULT_RRF_K, reciprocal_rank_fusion
 
 # Cuántos candidatos trae cada búsqueda antes de fusionar. Con más, la fusión puede rescatar
@@ -79,15 +80,17 @@ class SearchNormativa:
         self._rrf_k = rrf_k
 
     async def execute(self, question: str, limit: int) -> list[SearchHit]:
-        """Los fragmentos más relevantes, del más al menos relevante."""
+        """Los fragmentos más relevantes, del más al menos relevante. Busca con la pregunta
+        sin saludos ni datos de quien pregunta (ADR-0019)."""
+        text = search_text(question)
         rankings: list[list[int]] = []
         similarity: dict[int, float] = {}
         if self._mode is not SearchMode.LEXICAL:
-            query = await self._model.embed_query(question)
+            query = await self._model.embed_query(text)
             similarity = dict(await self._index.semantic(query, self._candidates))
             rankings.append(list(similarity))
         if self._mode is not SearchMode.SEMANTIC:
-            rankings.append(await self._index.lexical(question, self._candidates))
+            rankings.append(await self._index.lexical(text, self._candidates))
         fused = reciprocal_rank_fusion(rankings, k=self._rrf_k)[:limit]
         found = {f.id: f for f in await self._index.fetch([i for i, _ in fused])}
         return [SearchHit(found[i], score, similarity.get(i)) for i, score in fused if i in found]
