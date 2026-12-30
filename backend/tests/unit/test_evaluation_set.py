@@ -23,3 +23,10 @@ def test_the_set_has_enough_traps() -> None:
     traps = [q for q in load_questions(EVALUATION_SET) if q.kind is QuestionKind.TRAP]
 
     assert len(traps) >= 8
+
+
+def test_the_set_has_enough_vocabulary_questions() -> None:
+    # El glosario se mide con al menos 15 preguntas de vocabulario (#74).
+    questions = load_questions(EVALUATION_SET)
+
+    assert sum(q.kind is QuestionKind.VOCABULARY for q in questions) >= 15

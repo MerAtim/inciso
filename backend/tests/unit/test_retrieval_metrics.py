@@ -86,3 +86,16 @@ def test_traps_do_not_count_for_retrieval() -> None:
     assert traps.kind is QuestionKind.TRAP
     assert traps.hit_at_1 is None
     assert shortfalls([hit, missed], Minimum(hit_at_k=1.0, mrr=1.0), k=1) == []
+
+
+def test_vocabulary_is_measured_but_does_not_count_for_the_minimum() -> None:
+    # El grupo de validación del glosario se informa, pero no corta la CI (#74).
+    question = Question("v", QuestionKind.VOCABULARY, "¿Qué ticket doy?", (key("Artículo 9°"),))
+    missed = QuestionResult(question, (key("Artículo 1°"),), top_score=0.4)
+    hit = _result(("Artículo 1°",), ("Artículo 1°",))
+
+    _, vocabulary = summarize([hit, missed], k=1)
+
+    assert vocabulary.kind is QuestionKind.VOCABULARY
+    assert vocabulary.hit_at_1 == 0.0
+    assert shortfalls([hit, missed], Minimum(hit_at_k=1.0, mrr=1.0), k=1) == []
