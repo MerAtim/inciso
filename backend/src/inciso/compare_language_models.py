@@ -34,6 +34,7 @@ from inciso.evaluation.infrastructure.generation_report import (
 from inciso.evaluation.infrastructure.question_file import load_questions
 from inciso.normativa.application.embedding_model import EmbeddingError
 from inciso.normativa.application.search_normativa import SearchNormativa
+from inciso.normativa.infrastructure.glossary_file import load_glossary
 from inciso.normativa.infrastructure.ollama_embedding_model import (
     OllamaEmbeddingModel,
     prefixes_for,
@@ -63,7 +64,9 @@ async def run(
         ) as client:
             name = settings.embedding_model
             embeddings = OllamaEmbeddingModel(client, name, prefixes=prefixes_for(name))
-            search = SearchNormativa(embeddings, SqlAlchemyFragmentIndex(engine))
+            search = SearchNormativa(
+                embeddings, SqlAlchemyFragmentIndex(engine), glossary=load_glossary()
+            )
             try:
                 cases: list[Case] = [
                     (q, [hit.fragment for hit in await search.execute(q.text, CONTEXT_FRAGMENTS)])

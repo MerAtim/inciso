@@ -39,6 +39,7 @@ from inciso.evaluation.infrastructure.question_file import load_questions
 from inciso.evaluation.infrastructure.retrieval_report import metrics_table
 from inciso.normativa.application.embedding_model import EmbeddingError
 from inciso.normativa.application.search_normativa import SearchMode, SearchNormativa
+from inciso.normativa.infrastructure.glossary_file import load_glossary
 from inciso.normativa.infrastructure.sql_fragment_index import SqlAlchemyFragmentIndex
 
 logger = logging.getLogger("inciso.check_retrieval")
@@ -62,7 +63,10 @@ async def run(args: argparse.Namespace, settings: Settings) -> int:
     try:
         await load_corpus(engine, fixture)
         search = SearchNormativa(
-            FixtureEmbeddingModel(fixture), SqlAlchemyFragmentIndex(engine), mode=SearchMode.HYBRID
+            FixtureEmbeddingModel(fixture),
+            SqlAlchemyFragmentIndex(engine),
+            mode=SearchMode.HYBRID,
+            glossary=load_glossary(),
         )
         results = await EvaluateSearch(search).execute(questions)
         passing = await threshold_problems(search, questions, DEFAULT_THRESHOLD)

@@ -32,6 +32,7 @@ from inciso.evaluation.infrastructure.answer_report import (
 from inciso.evaluation.infrastructure.question_file import load_questions
 from inciso.normativa.application.embedding_model import EmbeddingError
 from inciso.normativa.application.search_normativa import SearchNormativa
+from inciso.normativa.infrastructure.glossary_file import load_glossary
 from inciso.normativa.infrastructure.ollama_embedding_model import (
     OllamaEmbeddingModel,
     prefixes_for,
@@ -60,7 +61,9 @@ async def run(
             name = settings.embedding_model
             embeddings = OllamaEmbeddingModel(client, name, prefixes=prefixes_for(name))
             answer_question = AnswerQuestion(
-                SearchNormativa(embeddings, SqlAlchemyFragmentIndex(engine)),
+                SearchNormativa(
+                    embeddings, SqlAlchemyFragmentIndex(engine), glossary=load_glossary()
+                ),
                 OllamaLanguageModel(client, settings.language_model),
             )
             logger.info(

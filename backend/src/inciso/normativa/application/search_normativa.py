@@ -7,6 +7,7 @@ from typing import Protocol
 
 from inciso.normativa.application.embedding_model import EmbeddingModel
 from inciso.normativa.domain.embedding import Embedding
+from inciso.normativa.domain.glossary import Glossary
 from inciso.normativa.domain.query import search_text
 from inciso.normativa.domain.ranking import DEFAULT_RRF_K, reciprocal_rank_fusion
 
@@ -68,7 +69,7 @@ class SearchNormativa:
         *,
         mode: SearchMode = SearchMode.HYBRID,
         candidates: int = DEFAULT_CANDIDATES,
-        rrf_k: int = DEFAULT_RRF_K,
+        glossary: Glossary | None = None,
     ) -> None:
         if candidates < 1:
             msg = "La cantidad de candidatos tiene que ser al menos 1"
@@ -77,11 +78,12 @@ class SearchNormativa:
         self._index = index
         self._mode = mode
         self._candidates = candidates
-        self._rrf_k = rrf_k
+        self._glossary = glossary or Glossary()
 
     async def execute(self, question: str, limit: int) -> list[SearchHit]:
         """Los fragmentos más relevantes, del más al menos relevante. Busca con la pregunta
-        sin saludos ni datos de quien pregunta (ADR-0019)."""
+        sin saludos ni datos de quien pregunta (ADR-0019), y por palabras le suma los
+        términos de la norma del glosario (ADR-0020); el vector no los lleva."""
         text = search_text(question)
         rankings: list[list[int]] = []
         similarity: dict[int, float] = {}
@@ -90,7 +92,9 @@ class SearchNormativa:
             similarity = dict(await self._index.semantic(query, self._candidates))
             rankings.append(list(similarity))
         if self._mode is not SearchMode.SEMANTIC:
-            rankings.append(await self._index.lexical(text, self._candidates))
-        fused = reciprocal_rank_fusion(rankings, k=self._rrf_k)[:limit]
+            rankings.append(
+                await self._index.lexical(self._glossary.expand(text), self._candidates)
+            )
+        fused = reciprocal_rank_fusion(rankings, k=DEFAULT_RRF_K)[:limit]
         found = {f.id: f for f in await self._index.fetch([i for i, _ in fused])}
         return [SearchHit(found[i], score, similarity.get(i)) for i, score in fused if i in found]
