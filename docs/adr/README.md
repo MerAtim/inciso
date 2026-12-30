@@ -23,3 +23,4 @@
 | [0019](0019-pregunta-sin-datos-de-quien-pregunta.md) | Buscar con la pregunta sin los datos de quien pregunta | Aceptado | 2026-12-29 |
 | [0020](0020-glosario-de-sinonimos-fiscales.md) | Glosario de sinónimos fiscales | Aceptado | 2026-12-29 |
 | [0021](0021-umbral-con-el-glosario.md) | Umbral de "no encontré" con el glosario | Aceptado | 2026-12-30 |
+| [0022](0022-busqueda-con-vocabulario-de-la-calle.md) | Búsqueda con vocabulario de la calle | Aceptado | 2026-12-30 |
