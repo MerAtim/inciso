@@ -1,6 +1,6 @@
 # ADR-0020: Glosario de sinónimos fiscales
 
-* **Estado:** Aceptado
+* **Estado:** Aceptado. Revisado en el #77: el glosario quedó con 6 entradas (ver al final).
 * **Fecha:** 2026-12-29
 
 ## Contexto
@@ -59,7 +59,15 @@ En ninguna opción una pregunta sin respuesta pasa el umbral: la más alta sigue
 * Negativas / costos aceptados: la mejora fuera de muestra es chica: 4 de 17 preguntas suben, y el acierto @5 pasa de 9 a 10. Las 9 preguntas de vocabulario debajo del umbral siguen en "no encontré". El glosario es una lista fija que hay que mantener a mano.
 * Riesgos: una entrada mal elegida puede traer artículos que no responden. Mitigación: cada entrada se mide con el grupo de validación antes de sumarse, y un test verifica que sus términos están en el corpus.
 
-## Supuestos y datos faltantes
+## Revisión con la evaluación de punta a punta (#77)
+
+La evaluación de punta a punta mostró que dos entradas empeoraban respuestas que antes salían bien, aunque en la búsqueda casi no se notaba:
+
+* **"cliente" traducía también a "receptor"**, la palabra que usa la RG 4367 de factura de crédito MiPyME. Para fe-008 ("¿Qué datos tiene que tener la factura electrónica que le mando al cliente?"), 4 de los 5 fragmentos pasaron a ser de esa norma, y el modelo respondió sobre el vencimiento de la factura de crédito. Sin "receptor", fe-008 vuelve a responderse bien. En la búsqueda, el MRR del vocabulario baja de 0,44 a 0,43.
+* **"negocio", "local" y "comercio"** no mejoraban ninguna pregunta de vocabulario, y bajaban a fe-026, la pregunta de la que salieron, del primer al segundo puesto. Con ese orden, el modelo citó un texto que no estaba en los fragmentos. Sin la entrada, fe-026 se responde bien y el MRR de las parafraseadas sube de 0,81 a 0,83.
+
+El glosario queda con 6 entradas. La lección para las próximas entradas: medir la búsqueda no alcanza. Una entrada también se prueba con la evaluación de punta a punta de las preguntas que expande.
+
 
 * Con 17 preguntas de validación, una pregunta mueve el acierto casi 6 puntos: la diferencia entre 53% y 59% es una pregunta.
 * El problema de fondo del vocabulario es el umbral: el parecido de vectores de una pregunta con palabras de la calle es bajo aunque la norma la responda. Sumar el glosario al vector sería el camino para eso, pero hoy empeora el orden, y no se probó con un set más grande.
