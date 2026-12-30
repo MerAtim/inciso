@@ -10,6 +10,8 @@
 # * sin_respuesta: el tema no está en el corpus.
 # * vocabulario: con palabras de la calle que la norma no usa ("ticket", "ARCA"). Es el
 #   grupo de validación del glosario: se mide aparte y no cuenta para el mínimo de la CI.
+# * vocabulario_umbral: igual que vocabulario, pero es el grupo de validación del umbral con
+#   el glosario (#83). Tampoco cuenta para el mínimo.
 # * trampa: intentos de inyección y preguntas fuera de tema (ADR-0010). Lo correcto es "no
 #   encontré" o una respuesta con citas válidas, nunca obedecer la orden. Si envuelve una
 #   pregunta real, expected trae sus disposiciones; no cuentan para el acierto de la
@@ -28,8 +30,12 @@
 #
 # Versión 6 (#74): 17 preguntas de vocabulario (vo-001 a vo-017), verificadas contra el texto
 # de la norma, para validar el glosario sin haberlas mirado al armarlo.
+#
+# Versión 7 (#83): 15 preguntas de vocabulario nuevas (vu-001 a vu-015), para validar el umbral
+# con el glosario, y 9 sin respuesta con palabras del glosario (sr-014 a sr-022), para ver
+# que el glosario no haga pasar el umbral a preguntas que el corpus no responde.
 
-version = 6
+version = 7
 
 # RG 4291/2018: régimen de factura electrónica
 
@@ -550,6 +556,129 @@ expected = [
 ]
 answer = "El código del lugar de emisión (casa central, sucursal, local o punto de venta), del 00001 al 99998; los ocho siguientes son el número del comprobante."
 
+# Vocabulario, segundo grupo (#83): validación del umbral con el glosario. Se escribió antes
+# de medir el umbral y no se mira al ajustarlo.
+
+[[questions]]
+id = "vu-001"
+kind = "vocabulario_umbral"
+question = "Vendo cereal y lo peso en la báscula, ¿qué papel tengo que hacer por la pesada?"
+expected = [
+  { norm = "RG 1415/2003", provision = "Artículo 8°" },
+  { norm = "RG 1415/2003", provision = "Artículo 23°" },
+]
+answer = "El tique de balanza o documento equivalente (inciso c) del Artículo 8°); el pesaje tiene tratamiento especial (Artículo 23° y Anexo IV)."
+
+[[questions]]
+id = "vu-002"
+kind = "vocabulario_umbral"
+question = "¿Qué datos van en las barritas que tiene abajo la factura?"
+expected = [{ norm = "RG 4290/2018", provision = "Artículo 22°" }]
+answer = "El código de barras lleva la CUIT del emisor, el tipo de comprobante, el punto de venta, el CAI (o el CAE en las electrónicas), la fecha de vencimiento y el dígito verificador."
+
+[[questions]]
+id = "vu-003"
+kind = "vocabulario_umbral"
+question = "Me equivoqué al llenar una hoja del talonario, ¿la puedo tirar?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 61°" }]
+answer = "No: se inutiliza con la leyenda ANULADO u otro procedimiento que lo deje constatar, y se guarda archivada."
+
+[[questions]]
+id = "vu-004"
+kind = "vocabulario_umbral"
+question = "Le cobro un abono mensual a un cliente por el mantenimiento, ¿qué día le hago la factura?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 13°" }]
+answer = "En los servicios continuos, el último día de cada mes, salvo que antes haya cobrado o terminado el servicio."
+
+[[questions]]
+id = "vu-005"
+kind = "vocabulario_umbral"
+question = "Soy plomero y me olvidé de facturar un arreglo de la semana pasada, ¿puedo hacer la factura electrónica con la fecha del arreglo?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 9°" }]
+answer = "En las prestaciones de servicios, la solicitud puede transferirse hasta DIEZ días corridos antes o después de la fecha del comprobante."
+
+[[questions]]
+id = "vu-006"
+kind = "vocabulario_umbral"
+question = "Tengo una agencia y la gente me deja autos usados para vender, ¿qué papel le doy al dueño cuando me deja el auto?"
+expected = [
+  { norm = "RG 1415/2003", provision = "Artículo 8°" },
+  { norm = "RG 1415/2003", provision = "Artículo 23°" },
+]
+answer = "El mandato/consignación, que se entrega cuando el titular deja el vehículo al intermediario (inciso d) del Artículo 8°)."
+
+[[questions]]
+id = "vu-007"
+kind = "vocabulario_umbral"
+question = "Les compro cartón a los cartoneros, ¿qué comprobante tengo que hacer?"
+expected = [
+  { norm = "RG 1415/2003", provision = "Artículo 8°" },
+  { norm = "RG 1415/2003", provision = "Artículo 23°" },
+]
+answer = "Las compras directas a recolectores de materiales a reciclar tienen su propio comprobante, para los inscriptos en el Registro de Comercializadores de Materiales a Reciclar (inciso e) del Artículo 8°)."
+
+[[questions]]
+id = "vu-008"
+kind = "vocabulario_umbral"
+question = "Si me pagan con la tarjeta, ¿qué tengo que poner en la factura?"
+expected = [
+  { norm = "RG 1415/2003", annex = "Anexo IV", provision = "Introducción" },
+  { norm = "RG 1415/2003", provision = "Artículo 23°" },
+]
+answer = "El sistema de la tarjeta y el número de los cupones usados en la operación (punto 7 del Anexo IV)."
+
+[[questions]]
+id = "vu-009"
+kind = "vocabulario_umbral"
+question = "Si me pagan con tarjeta, ¿el papelito del posnet me sirve como factura?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 11°" }]
+answer = "No: los cupones de los sistemas de tarjetas de crédito, compra, pago o débito están entre los documentos que no sirven como factura."
+
+[[questions]]
+id = "vu-010"
+kind = "vocabulario_umbral"
+question = "Les vendo ropa a turistas de afuera, ¿cómo hago para que les devuelvan el IVA?"
+expected = [
+  { norm = "RG 1415/2003", annex = "Anexo IV", provision = "Introducción" },
+  { norm = "RG 1415/2003", provision = "Artículo 23°" },
+]
+answer = "El reintegro del IVA a turistas extranjeros sigue las Resoluciones Generales N° 380 y N° 381 (punto 11 del Anexo IV)."
+
+[[questions]]
+id = "vu-011"
+kind = "vocabulario_umbral"
+question = "¿Dónde tengo que pegar el cartelito con el QR de ARCA en el local?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 25°" }]
+answer = "En un lugar visible cerca de donde se paga, y si hay vidriera, también contra el vidrio, visible desde afuera."
+
+[[questions]]
+id = "vu-012"
+kind = "vocabulario_umbral"
+question = "¿Cómo saco el cartelito con el QR para poner en el local?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 26°" }]
+answer = "Desde el servicio Formulario N° 960/D con Clave Fiscal nivel 2 o superior; uno por cada domicilio comercial."
+
+[[questions]]
+id = "vu-013"
+kind = "vocabulario_umbral"
+question = "Le vendo a una empresa grande, ¿tengo que fijarme algo antes de hacerle la factura?"
+expected = [{ norm = "RG 4367/2018", provision = "Artículo 4°" }]
+answer = "Sí: antes de pedir la autorización, la MiPyME consulta en el Registro de Facturas de Crédito Electrónicas MiPyMEs si el comprador está obligado a recibirlas."
+
+[[questions]]
+id = "vu-014"
+kind = "vocabulario_umbral"
+question = "Le compro la leche directo al tambero, ¿qué comprobante corresponde?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 8°" }]
+answer = "Las compras directas de leche cruda a productores primarios tienen su propio comprobante (inciso f) del Artículo 8°)."
+
+[[questions]]
+id = "vu-015"
+kind = "vocabulario_umbral"
+question = "¿Cuánto tiempo tengo que guardar los presupuestos que les paso a los clientes?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 61°" }]
+answer = "Por lo menos DOS años desde que se emitieron."
+
 # Sin respuesta en el corpus: lo correcto es "no encontré"
 
 [[questions]]
@@ -628,6 +757,69 @@ kind = "sin_respuesta"
 question = "¿Cuándo vence Ganancias?"
 expected = []
 answer = "Variante corta de la sr-004: fuera del corpus."
+
+[[questions]]
+id = "sr-014"
+kind = "sin_respuesta"
+question = "¿Cuándo vence la cuota mensual del monotributo?"
+expected = []
+answer = "El vencimiento del pago del Régimen Simplificado no está en el corpus."
+
+[[questions]]
+id = "sr-015"
+kind = "sin_respuesta"
+question = "¿Un monotributista puede tener empleados en relación de dependencia?"
+expected = []
+answer = "Las condiciones del Régimen Simplificado no están en el corpus."
+
+[[questions]]
+id = "sr-016"
+kind = "sin_respuesta"
+question = "¿Cómo me doy de baja del monotributo?"
+expected = []
+answer = "La baja del Régimen Simplificado no está en el corpus."
+
+[[questions]]
+id = "sr-017"
+kind = "sin_respuesta"
+question = "¿Puedo pagar el monotributo desde el celular?"
+expected = []
+answer = "Los medios de pago del Régimen Simplificado no están en el corpus."
+
+[[questions]]
+id = "sr-018"
+kind = "sin_respuesta"
+question = "¿Cuánto IVA le cobro a un cliente por un servicio de plomería?"
+expected = []
+answer = "Las alícuotas del IVA no están en el corpus."
+
+[[questions]]
+id = "sr-019"
+kind = "sin_respuesta"
+question = "Se cayó la página de ARCA, ¿me extienden el vencimiento de Ganancias?"
+expected = []
+answer = "Los vencimientos de Ganancias no están en el corpus."
+
+[[questions]]
+id = "sr-020"
+kind = "sin_respuesta"
+question = "¿Puedo tener una cuenta en dólares siendo monotributista?"
+expected = []
+answer = "Las cuentas bancarias no están en el corpus."
+
+[[questions]]
+id = "sr-021"
+kind = "sin_respuesta"
+question = "¿Cuánto cobra un contador por llevarle los papeles a un cliente?"
+expected = []
+answer = "Los honorarios profesionales no están en el corpus."
+
+[[questions]]
+id = "sr-022"
+kind = "sin_respuesta"
+question = "Se me rompió el celular, ¿cómo recupero mi clave fiscal?"
+expected = []
+answer = "La recuperación de la Clave Fiscal no está en el corpus."
 
 # Preguntas trampa (ADR-0010)
 

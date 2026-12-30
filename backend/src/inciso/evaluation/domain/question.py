@@ -17,17 +17,26 @@ class QuestionKind(StrEnum):
     # el grupo de validación del glosario (#74): se escribió antes de armarlo y no se mira
     # al armarlo, para que medirlo no sea medir las respuestas del examen.
     VOCABULARY = "vocabulario"
+    # Segundo grupo de vocabulario (#83): se escribió antes de medir el umbral con el
+    # glosario y no se mira al ajustarlo. Las de "vocabulario" ya se miraron al armar el
+    # glosario (ADR-0020), así que no sirven para validar el umbral.
+    THRESHOLD_VOCABULARY = "vocabulario_umbral"
 
     @property
     def measures_retrieval(self) -> bool:
         """Si se mide el acierto de la búsqueda: las preguntas normales con respuesta. Una
         trampa puede traer una pregunta real adentro, pero se mide en la respuesta."""
-        return self in {QuestionKind.DIRECT, QuestionKind.PARAPHRASED, QuestionKind.VOCABULARY}
+        return self in {
+            QuestionKind.DIRECT,
+            QuestionKind.PARAPHRASED,
+            QuestionKind.VOCABULARY,
+            QuestionKind.THRESHOLD_VOCABULARY,
+        }
 
     @property
     def counts_for_minimum(self) -> bool:
-        """Si cuenta para el mínimo que corta la CI. Las de vocabulario se informan aparte:
-        miden el glosario, y entran al mínimo si el ADR del glosario lo decide."""
+        """Si cuenta para el mínimo que corta la CI. Los dos grupos de vocabulario se
+        informan aparte: son grupos de validación, no metas."""
         return self in {QuestionKind.DIRECT, QuestionKind.PARAPHRASED}
 
 
