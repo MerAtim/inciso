@@ -46,6 +46,7 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 ## Fase 6: relevancia
 * [x] Medir un reordenador de fragmentos contra el parecido de vectores: no se suma por ahora (ADR-0018)
 * [x] Buscar con la pregunta sin saludos ni datos de quien pregunta (ADR-0019)
+* [ ] Glosario de sinónimos fiscales en la búsqueda por palabras, medido con preguntas de vocabulario (ADR-0020)
 
 ## Plan de sprints
 
@@ -66,6 +67,7 @@ Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son 
 | 6 | 15 al 26 de marzo | Abrir las consultas: endpoint con límites y servidor MCP |
 | 7 | 29 de marzo al 9 de abril | Interfaz web y trazas: Inciso completo |
 | 8 | 12 al 23 de abril | Reordenar los fragmentos para separar mejor lo que responde de lo que no |
+| 9 | 26 de abril al 7 de mayo | Glosario: que la búsqueda entienda el vocabulario de la calle |
 
 ### Sprint 1: cierre de la fase 0 y descarga
 * Chequeo de salud de Ollama en readiness
@@ -144,3 +146,11 @@ Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son 
 **Terminado cuando:** el "no encontré" deja afuera las preguntas sin respuesta del set con más margen que el parecido de vectores, o queda medido por qué no.
 
 **Cierre (2026-12-29):** el reordenador no salió, y queda medido por qué: se cumple el criterio por su segunda mitad. Se midieron tres opciones con los mismos 1860 pares del set: Qwen3-Reranker-0.6B en Ollama, bge-reranker-v2-m3 y gemma4:e4b como juez (ADR-0018). Ninguna separa las preguntas con y sin respuesta mejor que el parecido de vectores: Qwen3 y gemma confunden el CAE con el CAEA, y bge pierde 11 preguntas con respuesta donde el parecido pierde 3. El orden mejora una o dos preguntas, a cambio de unos 10 segundos por consulta en CPU. Por eso los cuatro issues que dependían del reordenador se cerraron como no planeados. En su lugar entró sacar de la pregunta los saludos, la presentación con nombre y los números de CUIT, CUIL o DNI antes de buscar, con reglas fijas (ADR-0019). "Soy Juana Pérez, ¿puedo hacer facturas desde el celular?" pasó de "no encontré" a responder con el artículo 7°, y con el set versión 5 las preguntas con respuesta debajo del umbral bajaron de 4 a 2, sin que pase ninguna sin respuesta. De paso, el nombre y el CUIT ya no llegan al modelo de vectores ni a la base (LLM02). Queda abierto: el margen del umbral sigue en 0,003 de cada lado; fe-018 y fe-038 siguen en "no encontré", una por vocabulario y otra por corta; y las reglas no sacan un nombre sin "soy" adelante, un correo ni un teléfono.
+
+### Sprint 9: glosario
+* Preguntas de vocabulario para validar el glosario, escritas antes de armarlo
+* ADR del glosario, elegido midiendo
+* Glosario en la búsqueda
+* Evaluación de punta a punta y modelo de amenazas con el glosario
+
+**Terminado cuando:** las preguntas de vocabulario mejoran con el glosario sin que ninguna pregunta sin respuesta pase el umbral, o queda medido por qué no se suma.

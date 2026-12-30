@@ -21,3 +21,4 @@
 | [0017](0017-umbral-con-preguntas-cortas.md) | Umbral de "no encontré" con preguntas cortas | Aceptado | 2026-12-28 |
 | [0018](0018-reordenador-de-fragmentos.md) | Reordenador de fragmentos | Aceptado | 2026-12-29 |
 | [0019](0019-pregunta-sin-datos-de-quien-pregunta.md) | Buscar con la pregunta sin los datos de quien pregunta | Aceptado | 2026-12-29 |
+| [0020](0020-glosario-de-sinonimos-fiscales.md) | Glosario de sinónimos fiscales | Aceptado | 2026-12-29 |
