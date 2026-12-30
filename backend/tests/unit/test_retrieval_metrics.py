@@ -88,14 +88,16 @@ def test_traps_do_not_count_for_retrieval() -> None:
     assert shortfalls([hit, missed], Minimum(hit_at_k=1.0, mrr=1.0), k=1) == []
 
 
-def test_vocabulary_is_measured_but_does_not_count_for_the_minimum() -> None:
-    # El grupo de validación del glosario se informa, pero no corta la CI (#74).
-    question = Question("v", QuestionKind.VOCABULARY, "¿Qué ticket doy?", (key("Artículo 9°"),))
+@pytest.mark.parametrize("kind", [QuestionKind.VOCABULARY, QuestionKind.THRESHOLD_VOCABULARY])
+def test_vocabulary_is_measured_but_does_not_count_for_the_minimum(kind: QuestionKind) -> None:
+    # Los grupos de validación del glosario (#74) y del umbral (#83) se informan, pero no
+    # cortan la CI.
+    question = Question("v", kind, "¿Qué ticket doy?", (key("Artículo 9°"),))
     missed = QuestionResult(question, (key("Artículo 1°"),), top_score=0.4)
     hit = _result(("Artículo 1°",), ("Artículo 1°",))
 
     _, vocabulary = summarize([hit, missed], k=1)
 
-    assert vocabulary.kind is QuestionKind.VOCABULARY
+    assert vocabulary.kind is kind
     assert vocabulary.hit_at_1 == 0.0
     assert shortfalls([hit, missed], Minimum(hit_at_k=1.0, mrr=1.0), k=1) == []

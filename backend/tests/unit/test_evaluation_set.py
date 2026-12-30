@@ -3,6 +3,7 @@
 from inciso.evaluation.domain.question import QuestionKind
 from inciso.evaluation.infrastructure.question_file import load_questions
 from inciso.normativa.infrastructure.corpus_manifest import load_manifest
+from inciso.normativa.infrastructure.glossary_file import load_glossary
 from tests.evaluation_fakes import EVALUATION_SET
 
 
@@ -30,3 +31,23 @@ def test_the_set_has_enough_vocabulary_questions() -> None:
     questions = load_questions(EVALUATION_SET)
 
     assert sum(q.kind is QuestionKind.VOCABULARY for q in questions) >= 15
+
+
+def test_the_set_has_a_second_vocabulary_group() -> None:
+    # El umbral con el glosario se valida con al menos 12 preguntas nuevas (#83).
+    questions = load_questions(EVALUATION_SET)
+
+    assert sum(q.kind is QuestionKind.THRESHOLD_VOCABULARY for q in questions) >= 12
+
+
+def test_the_set_has_unanswerable_questions_with_glossary_words() -> None:
+    # Si el umbral mira el glosario, tiene que haber preguntas sin respuesta que lo usen
+    # (#83): al menos 8, además de las que ya estaban.
+    glossary = load_glossary()
+    unanswerable = [
+        q
+        for q in load_questions(EVALUATION_SET)
+        if q.kind is QuestionKind.UNANSWERABLE and glossary.expand(q.text) != q.text
+    ]
+
+    assert len(unanswerable) >= 11
