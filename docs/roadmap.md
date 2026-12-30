@@ -47,6 +47,7 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 * [x] Medir un reordenador de fragmentos contra el parecido de vectores: no se suma por ahora (ADR-0018)
 * [x] Buscar con la pregunta sin saludos ni datos de quien pregunta (ADR-0019)
 * [x] Glosario de sinónimos fiscales en la búsqueda por palabras, medido con preguntas de vocabulario (ADR-0020)
+* [x] Medir el umbral de "no encontré" con el glosario: queda como está (ADR-0021)
 
 ## Plan de sprints
 
@@ -68,6 +69,7 @@ Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son 
 | 7 | 29 de marzo al 9 de abril | Interfaz web y trazas: Inciso completo |
 | 8 | 12 al 23 de abril | Reordenar los fragmentos para separar mejor lo que responde de lo que no |
 | 9 | 26 de abril al 7 de mayo | Glosario: que la búsqueda entienda el vocabulario de la calle |
+| 10 | 10 al 21 de mayo | Umbral con el glosario: que las preguntas de vocabulario lleguen al modelo |
 
 ### Sprint 1: cierre de la fase 0 y descarga
 * Chequeo de salud de Ollama en readiness
@@ -156,3 +158,11 @@ Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son 
 **Terminado cuando:** las preguntas de vocabulario mejoran con el glosario sin que ninguna pregunta sin respuesta pase el umbral, o queda medido por qué no se suma.
 
 **Cierre (2026-12-30):** salió completo y se cumple el criterio. El set suma 17 preguntas de vocabulario, escritas antes del glosario y verificadas contra la norma, que se miden aparte y no cuentan para el mínimo de la CI (#74). Con la búsqueda de antes daban 53% @5 y 0,33 de MRR. El glosario va solo en la búsqueda por palabras, así que no cambia el vector ni el umbral; en el vector empeoraba el orden (ADR-0020). Con él, el vocabulario llega a 59% @5 y 0,43 de MRR, y ninguna pregunta sin respuesta pasa el umbral. La evaluación de punta a punta encontró dos entradas que empeoraban respuestas, aunque en la búsqueda casi no se notaban: se sacaron, el glosario quedó con 6 entradas, y cada entrada nueva se prueba también con respuestas reales. Sobre las 37 preguntas con respuesta de la corrida anterior, las correctas pasaron de 29 a 31: se arreglaron fe-011 y fe-014, dos de las que citaban bien y concluían mal ([registro](evaluacion-de-respuestas.md)). Queda abierto: 9 de las 17 preguntas de vocabulario siguen en "no encontré", porque el umbral mira el parecido de vectores; fe-020 recibe el artículo correcto y el modelo igual elige el otro; y un saludo delante de la pregunta alcanza para cambiar la respuesta del modelo (fe-048).
+
+### Sprint 10: umbral con el glosario
+* Preguntas sin respuesta con palabras del glosario y segundo grupo de vocabulario
+* ADR del umbral con el glosario, elegido midiendo
+* Umbral con el glosario en las respuestas y en MCP
+* Evaluación de punta a punta y modelo de amenazas con el umbral nuevo
+
+**Terminado cuando:** las preguntas de vocabulario dejan de terminar en "no encontré" sin que pase ninguna pregunta sin respuesta, o queda medido por qué el umbral no cambia.
