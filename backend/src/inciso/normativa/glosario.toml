@@ -1,0 +1,46 @@
+# Glosario de sinónimos fiscales (ADR-0020).
+#
+# Cada entrada traduce palabras de la calle (street) a las de la norma (norm), y se suma a la
+# búsqueda por palabras: el vector de la pregunta y el umbral de "no encontré" no cambian.
+#
+# Reglas para sumar una entrada:
+# * Sale de una pregunta del set de siempre (directa o parafraseada) o de la norma, nunca de
+#   una pregunta de vocabulario: esas validan el glosario y no se miran al armarlo (#74).
+# * Cada término de la norma tiene que estar en el corpus: lo verifica un test.
+# * Se mide con inciso.check_retrieval antes de sumarla: el grupo de vocabulario no puede
+#   empeorar y ninguna pregunta sin respuesta puede pasar el umbral.
+
+[[entries]]
+street = ["monotributista", "monotributistas", "monotributo"]
+norm = ["Régimen Simplificado", "pequeños contribuyentes"]
+source = "fe-014 y fe-020; ADR-0009"
+
+[[entries]]
+street = ["celular", "celu", "teléfono", "app", "aplicación"]
+norm = ["dispositivos móviles", "Facturador Móvil"]
+source = "fe-002 y fe-041; RG 4291, artículo 7°"
+
+[[entries]]
+street = ["cliente", "clientes"]
+norm = ["adquirente", "comprador", "receptor"]
+source = "fe-008"
+
+[[entries]]
+street = ["negocio", "local", "comercio"]
+norm = ["establecimiento", "domicilio comercial"]
+source = "fe-026"
+
+[[entries]]
+street = ["se cayó", "no anda", "no funciona", "caído"]
+norm = ["inoperatividad", "inconvenientes"]
+source = "fe-011; RG 4291, artículo 16°"
+
+[[entries]]
+street = ["se rompió", "roto"]
+norm = ["inconvenientes", "funcionamiento"]
+source = "fe-017; RG 4290, artículo 15°"
+
+[[entries]]
+street = ["dólares", "dólar"]
+norm = ["moneda extranjera"]
+source = "fe-036"

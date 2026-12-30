@@ -1,6 +1,7 @@
 import pytest
 
 from inciso.normativa.application.search_normativa import SearchMode, SearchNormativa
+from inciso.normativa.domain.glossary import Glossary, GlossaryEntry
 from tests.evaluation_fakes import FakeEmbeddingModel
 from tests.search_fakes import FakeFragmentIndex, stored
 
@@ -75,3 +76,20 @@ async def test_searches_without_the_data_of_who_asks() -> None:
     hits = await SearchNormativa(MODEL, index()).execute(question, limit=10)
 
     assert [hit.fragment.id for hit in hits] == [2, 1, 3]
+
+
+async def test_the_glossary_goes_to_the_words_and_not_to_the_vector() -> None:
+    # El modelo falso solo conoce la pregunta sin glosario, y la base solo responde a la
+    # pregunta con los términos de la norma (ADR-0020).
+    question = "¿Qué factura hace un monotributista?"
+    model = FakeEmbeddingModel({question: (1.0, 0.0)})
+    fake = FakeFragmentIndex(
+        FRAGMENTS,
+        semantic=[(1, 0.9)],
+        lexical={f"{question} Régimen Simplificado": [3]},
+    )
+    glossary = Glossary((GlossaryEntry(("monotributista",), ("Régimen Simplificado",), "fe-020"),))
+
+    hits = await SearchNormativa(model, fake, glossary=glossary).execute(question, limit=10)
+
+    assert [hit.fragment.id for hit in hits] == [1, 3]

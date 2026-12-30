@@ -24,6 +24,7 @@ from inciso.config import Settings, get_settings
 from inciso.dev_server import loop_factory_for
 from inciso.normativa.application.embedding_model import EmbeddingModel
 from inciso.normativa.application.search_normativa import FragmentIndex, SearchNormativa
+from inciso.normativa.infrastructure.glossary_file import load_glossary
 from inciso.normativa.infrastructure.ollama_embedding_model import (
     OllamaEmbeddingModel,
     prefixes_for,
@@ -51,7 +52,7 @@ def build(
     if tracer is not None:
         embeddings = TracedEmbeddingModel(embeddings, tracer)
         index = TracedFragmentIndex(index, tracer)
-    search: Search = SearchNormativa(embeddings, index)
+    search: Search = SearchNormativa(embeddings, index, glossary=load_glossary())
     if tracer is not None:
         search = TracedSearch(search, tracer)
     finder: Finder = FindFragments(search)

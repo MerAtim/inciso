@@ -27,6 +27,7 @@ from inciso.health.infrastructure.database_probe import SqlAlchemyDatabaseProbe
 from inciso.health.infrastructure.ollama_probe import OllamaProbe
 from inciso.normativa.application.embedding_model import EmbeddingModel
 from inciso.normativa.application.search_normativa import FragmentIndex, SearchNormativa
+from inciso.normativa.infrastructure.glossary_file import load_glossary
 from inciso.normativa.infrastructure.ollama_embedding_model import (
     OllamaEmbeddingModel,
     prefixes_for,
@@ -132,7 +133,7 @@ def _answer_question(
         embeddings = TracedEmbeddingModel(embeddings, tracer)
         index = TracedFragmentIndex(index, tracer)
         model = TracedLanguageModel(model, tracer)
-    search: Search = SearchNormativa(embeddings, index)
+    search: Search = SearchNormativa(embeddings, index, glossary=load_glossary())
     if tracer is not None:
         search = TracedSearch(search, tracer)
     return AnswerQuestion(search, model)

@@ -27,6 +27,7 @@ from inciso.evaluation.infrastructure.question_file import load_questions
 from inciso.evaluation.infrastructure.retrieval_report import metrics_table, question_details
 from inciso.normativa.application.embedding_model import EmbeddingError
 from inciso.normativa.application.search_normativa import SearchMode, SearchNormativa
+from inciso.normativa.infrastructure.glossary_file import load_glossary
 from inciso.normativa.infrastructure.ollama_embedding_model import (
     OllamaEmbeddingModel,
     prefixes_for,
@@ -58,7 +59,7 @@ async def run(
             index = SqlAlchemyFragmentIndex(engine)
             for mode in modes:
                 logger.info("Buscando en modo %s...", mode)
-                search = SearchNormativa(model, index, mode=mode)
+                search = SearchNormativa(model, index, mode=mode, glossary=load_glossary())
                 try:
                     runs.append((mode, await EvaluateSearch(search).execute(questions)))
                 except EmbeddingError as exc:
