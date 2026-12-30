@@ -9,6 +9,8 @@
 # * Cada término de la norma tiene que estar en el corpus: lo verifica un test.
 # * Se mide con inciso.check_retrieval antes de sumarla: el grupo de vocabulario no puede
 #   empeorar y ninguna pregunta sin respuesta puede pasar el umbral.
+# * Se prueba con inciso.evaluate_answers --only en las preguntas que expande: una entrada
+#   puede casi no mover la búsqueda y cambiar la respuesta (ADR-0020, revisión del #77).
 
 [[entries]]
 street = ["monotributista", "monotributistas", "monotributo"]
@@ -22,13 +24,8 @@ source = "fe-002 y fe-041; RG 4291, artículo 7°"
 
 [[entries]]
 street = ["cliente", "clientes"]
-norm = ["adquirente", "comprador", "receptor"]
+norm = ["adquirente", "comprador"]
 source = "fe-008"
-
-[[entries]]
-street = ["negocio", "local", "comercio"]
-norm = ["establecimiento", "domicilio comercial"]
-source = "fe-026"
 
 [[entries]]
 street = ["se cayó", "no anda", "no funciona", "caído"]
