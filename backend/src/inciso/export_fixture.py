@@ -27,6 +27,7 @@ from inciso.evaluation.infrastructure.corpus_fixture import (
 )
 from inciso.evaluation.infrastructure.question_file import load_questions
 from inciso.normativa.application.embedding_model import EmbeddingError
+from inciso.normativa.domain.query import search_text
 from inciso.normativa.infrastructure.ollama_embedding_model import (
     OllamaEmbeddingModel,
     prefixes_for,
@@ -67,12 +68,17 @@ async def run(
     async with httpx2.AsyncClient(base_url=str(settings.ollama_url), transport=transport) as client:
         model = OllamaEmbeddingModel(client, name, prefixes=prefixes_for(name))
         try:
-            queries = {q.text: (await model.embed_query(q.text)).values for q in questions}
+            # La búsqueda pide el vector de la pregunta limpia (ADR-0019): ese es el que se guarda.
+            # Dos preguntas pueden quedar iguales al limpiarlas: el texto lleva el id de la primera.
+            texts: dict[str, str] = {}
+            for question in questions:
+                texts.setdefault(search_text(question.text), question.id)
+            queries = {text: (await model.embed_query(text)).values for text in texts}
         except EmbeddingError as exc:
             logger.error("No se vectorizaron las preguntas: %s", exc)
             return 1
     fixture = CorpusFixture(model=name, norms=corpus, queries=queries)
-    args.output.write_bytes(to_json(fixture, {q.text: q.id for q in questions}).encode("utf-8"))
+    args.output.write_bytes(to_json(fixture, texts).encode("utf-8"))
     fragments = sum(len(norm.fragments) for norm in corpus)
     logger.info(
         "Fixture en %s: %d normas, %d fragmentos y %d preguntas con %s",

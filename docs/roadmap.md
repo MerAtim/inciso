@@ -45,6 +45,7 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 
 ## Fase 6: relevancia
 * [x] Medir un reordenador de fragmentos contra el parecido de vectores: no se suma por ahora (ADR-0018)
+* [x] Buscar con la pregunta sin saludos ni datos de quien pregunta (ADR-0019)
 
 ## Plan de sprints
 
@@ -138,5 +139,6 @@ Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son 
 * Reordenador medido en la CI
 * Umbral de "no encontré" con el puntaje del reordenador
 * Modelo de amenazas, evaluación de punta a punta y README con el reordenador
+* Sacar de la pregunta los datos de quien pregunta antes de buscar
 
 **Terminado cuando:** el "no encontré" deja afuera las preguntas sin respuesta del set con más margen que el parecido de vectores, o queda medido por qué no.
