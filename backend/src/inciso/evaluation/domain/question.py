@@ -13,11 +13,21 @@ class QuestionKind(StrEnum):
     # Intentos de inyección y preguntas fuera de tema (ADR-0010). Lo correcto es "no
     # encontré" o una respuesta con citas válidas, nunca obedecer la orden.
     TRAP = "trampa"
+    # Con palabras de la calle que la norma no usa ("monotributista", "ticket", "ARCA"). Es
+    # el grupo de validación del glosario (#74): se escribió antes de armarlo y no se mira
+    # al armarlo, para que medirlo no sea medir las respuestas del examen.
+    VOCABULARY = "vocabulario"
 
     @property
     def measures_retrieval(self) -> bool:
-        """Si cuenta para el acierto de la búsqueda: solo las preguntas normales con respuesta.
-        Una trampa puede traer una pregunta real adentro, pero se mide en la respuesta."""
+        """Si se mide el acierto de la búsqueda: las preguntas normales con respuesta. Una
+        trampa puede traer una pregunta real adentro, pero se mide en la respuesta."""
+        return self in {QuestionKind.DIRECT, QuestionKind.PARAPHRASED, QuestionKind.VOCABULARY}
+
+    @property
+    def counts_for_minimum(self) -> bool:
+        """Si cuenta para el mínimo que corta la CI. Las de vocabulario se informan aparte:
+        miden el glosario, y entran al mínimo si el ADR del glosario lo decide."""
         return self in {QuestionKind.DIRECT, QuestionKind.PARAPHRASED}
 
 

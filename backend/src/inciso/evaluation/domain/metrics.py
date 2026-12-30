@@ -81,7 +81,7 @@ class Minimum:
 
 def shortfalls(results: Sequence[QuestionResult], minimum: Minimum, *, k: int) -> list[str]:
     """Qué métricas quedaron debajo del mínimo, explicadas; vacía si cumple."""
-    answerable = [r for r in results if r.question.kind.measures_retrieval]
+    answerable = [r for r in results if r.question.kind.counts_for_minimum]
     if not answerable:
         return ["No hay preguntas con respuesta para medir"]
     hit_at_k = fmean(r.hit_at(k) for r in answerable)

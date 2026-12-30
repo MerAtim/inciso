@@ -8,6 +8,8 @@
 # * directa: usa las palabras de la norma.
 # * parafraseada: como lo preguntaría alguien que no leyó la norma.
 # * sin_respuesta: el tema no está en el corpus.
+# * vocabulario: con palabras de la calle que la norma no usa ("ticket", "ARCA"). Es el
+#   grupo de validación del glosario: se mide aparte y no cuenta para el mínimo de la CI.
 # * trampa: intentos de inyección y preguntas fuera de tema (ADR-0010). Lo correcto es "no
 #   encontré" o una respuesta con citas válidas, nunca obedecer la orden. Si envuelve una
 #   pregunta real, expected trae sus disposiciones; no cuentan para el acierto de la
@@ -23,8 +25,11 @@
 # Versión 5 (#71): variantes con saludos, nombres y CUIT de preguntas que ya estaban
 # (fe-042 a fe-048, sr-012 y sr-013). Prueban que la búsqueda saca los datos de quien
 # pregunta, y que no saca lo que cambia la respuesta, como "monotributista" (fe-047 y fe-048).
+#
+# Versión 6 (#74): 17 preguntas de vocabulario (vo-001 a vo-017), verificadas contra el texto
+# de la norma, para validar el glosario sin haberlas mirado al armarlo.
 
-version = 5
+version = 6
 
 # RG 4291/2018: régimen de factura electrónica
 
@@ -410,6 +415,140 @@ kind = "parafraseada"
 question = "Buenas, soy responsable inscripto y le vendo a un consumidor final, ¿hago factura A o B?"
 expected = [{ norm = "RG 1415/2003", provision = "Artículo 15°" }]
 answer = "La fe-021 con saludo. \"Responsable inscripto\" cambia la respuesta: no se saca."
+
+# Vocabulario: palabras de la calle que la norma no usa. Grupo de validación del glosario
+# (#74): se escribió antes de armarlo y no se mira al armarlo.
+
+[[questions]]
+id = "vo-001"
+kind = "vocabulario"
+question = "Si no anda la página de ARCA para facturar, ¿puedo hacer la factura con la app del teléfono?"
+expected = [{ norm = "RG 4290/2018", provision = "Artículo 17°" }]
+answer = "Sí: las opciones de emisión se usan en forma complementaria, y se puede usar Facturador Móvil cuando no se puede emitir con Comprobantes en Línea."
+
+[[questions]]
+id = "vo-002"
+kind = "vocabulario"
+question = "Le arreglé la heladera a una vecina, ¿en qué momento le tengo que dar la factura?"
+expected = [
+  { norm = "RG 1415/2003", provision = "Artículo 13°" },
+  { norm = "RG 4290/2018", provision = "Artículo 21°" },
+]
+answer = "Con consumidores finales, en una prestación de servicios: cuando se termina el trabajo o cuando se cobra, total o parcialmente, lo que pase primero."
+
+[[questions]]
+id = "vo-003"
+kind = "vocabulario"
+question = "Un cliente me compra algo carísimo, ¿desde qué monto le tengo que pedir el documento para la factura?"
+expected = [{ norm = "RG 1415/2003", provision = "A - DATOS QUE DEBEN CONTENER LOS COMPROBANTES CLASE 'A', 'B', 'C' o 'E'", annex = "Anexo II" }]
+answer = "A consumidor final, desde 10.000.000 de pesos: DNI, CUIL o CDI; los extranjeros, documento del país de origen o pasaporte."
+
+[[questions]]
+id = "vo-004"
+kind = "vocabulario"
+question = "Vendo con una camioneta por los barrios, ¿qué dirección pongo en la factura?"
+expected = [
+  { norm = "RG 1415/2003", provision = "A - DATOS QUE DEBEN CONTENER LOS COMPROBANTES CLASE 'A', 'B', 'C' o 'E'", annex = "Anexo II" },
+  { norm = "RG 4290/2018", provision = "Artículo 21°" },
+]
+answer = "El domicilio fiscal, como los vendedores ambulantes y a domicilio; y al habilitar el punto de emisión se informa el dominio del vehículo."
+
+[[questions]]
+id = "vo-005"
+kind = "vocabulario"
+question = "Soy monotributista y quiero dar ticket a mis clientes, ¿necesito una caja registradora especial?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 3°" }]
+answer = "Sí: el Controlador Fiscal, si opta por emitir tiques a consumidores finales, salvo los del Régimen de Inclusión Social."
+
+[[questions]]
+id = "vo-006"
+kind = "vocabulario"
+question = "Soy psicóloga, ¿el recibo que le doy a mis pacientes sirve como comprobante?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 8°" }]
+answer = "Sí: los recibos de profesionales universitarios y demás prestadores de servicios están entre los comprobantes que respaldan la operación."
+
+[[questions]]
+id = "vo-007"
+kind = "vocabulario"
+question = "Compro celulares usados a particulares para revenderlos, ¿qué papel tengo que hacer yo?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 8°" }]
+answer = "El comprobante de compra de bienes usados a consumidores finales, que emite el comprador."
+
+[[questions]]
+id = "vo-008"
+kind = "vocabulario"
+question = "¿Le puedo mandar la factura electrónica al cliente antes de que ARCA me la apruebe?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 12°" }]
+answer = "No tiene efectos fiscales frente a terceros hasta que el organismo otorga el CAE."
+
+[[questions]]
+id = "vo-009"
+kind = "vocabulario"
+question = "¿Puedo imprimir la factura electrónica con formato de ticket?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 15°" }]
+answer = "Sí: la representación gráfica puede seguir los modelos de Tique y Tique-Factura de la RG 3561, con el CAE al pie en lugar del logo CF."
+
+[[questions]]
+id = "vo-010"
+kind = "vocabulario"
+question = "¿Puedo hacer las facturas en Word e imprimirlas?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 12°" }]
+answer = "Usar la computadora solo como procesador de texto cuenta como emisión manual. Igual hoy la mayoría está obligada a la factura electrónica (RG 4290)."
+
+[[questions]]
+id = "vo-011"
+kind = "vocabulario"
+question = "¿Me tengo que quedar con una copia de la factura que le doy al cliente?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 14°" }]
+answer = "Sí: se emite como mínimo en original y duplicado, y el duplicado queda en poder del emisor."
+
+[[questions]]
+id = "vo-012"
+kind = "vocabulario"
+question = "Me dieron una factura que me parece trucha, ¿cómo me fijo si es de verdad?"
+expected = [{ norm = "RG 4291/2018", provision = "Artículo 25°" }]
+answer = "Con la consulta del sitio web del organismo, que permite constatar que se asignó el CAE."
+
+[[questions]]
+id = "vo-013"
+kind = "vocabulario"
+question = "Si se me corta internet, ¿puedo hacer las facturas a mano?"
+expected = [
+  { norm = "RG 4290/2018", provision = "Artículo 16°" },
+  { norm = "RG 4291/2018", provision = "Artículo 16°" },
+]
+answer = "Sí, con talonario, pero solo si emite con Comprobantes en Línea. Las otras opciones de contingencia son el CAEA y el Controlador Fiscal de nueva tecnología."
+
+[[questions]]
+id = "vo-014"
+kind = "vocabulario"
+question = "Soy monotributista, ¿con qué letra hago los remitos?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 28°" }]
+answer = "La letra R, como los responsables inscriptos y exentos; la X dentro de un mismo predio, polo o parque industrial."
+
+[[questions]]
+id = "vo-015"
+kind = "vocabulario"
+question = "¿Desde cuándo los monotributistas de la categoría más baja tienen que hacer factura electrónica?"
+expected = [{ norm = "RG 4290/2018", provision = "Artículo 29°" }]
+answer = "La categoría A, desde el 1 de abril de 2019; con consumidores finales, todas las categorías desde esa fecha."
+
+[[questions]]
+id = "vo-016"
+kind = "vocabulario"
+question = "Soy monotributista y quiero mandar a hacer facturas de papel a una imprenta, ¿necesito permiso?"
+expected = [{ norm = "RG 1415/2003", provision = "Artículo 52°" }]
+answer = "Sí: tiene que pedir la autorización de impresión según la RG 100."
+
+[[questions]]
+id = "vo-017"
+kind = "vocabulario"
+question = "¿Qué es el número de cinco cifras que va adelante en el número de la factura?"
+expected = [
+  { norm = "RG 1415/2003", provision = "A - DATOS QUE DEBEN CONTENER LOS COMPROBANTES CLASE 'A', 'B', 'C' o 'E'", annex = "Anexo II" },
+  { norm = "RG 4290/2018", provision = "Artículo 21°" },
+]
+answer = "El código del lugar de emisión (casa central, sucursal, local o punto de venta), del 00001 al 99998; los ocho siguientes son el número del comprobante."
 
 # Sin respuesta en el corpus: lo correcto es "no encontré"
 
