@@ -48,6 +48,7 @@ Cada fase es un corte vertical que funciona de punta a punta. No se empieza una 
 * [x] Buscar con la pregunta sin saludos ni datos de quien pregunta (ADR-0019)
 * [x] Glosario de sinónimos fiscales en la búsqueda por palabras, medido con preguntas de vocabulario (ADR-0020)
 * [x] Medir el umbral de "no encontré" con el glosario: queda como está (ADR-0021)
+* [x] Medir cómo hacer que la búsqueda entienda el vocabulario de la calle: queda como está (ADR-0022)
 
 ## Plan de sprints
 
@@ -70,6 +71,7 @@ Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son 
 | 8 | 12 al 23 de abril | Reordenar los fragmentos para separar mejor lo que responde de lo que no |
 | 9 | 26 de abril al 7 de mayo | Glosario: que la búsqueda entienda el vocabulario de la calle |
 | 10 | 10 al 21 de mayo | Umbral con el glosario: que las preguntas de vocabulario lleguen al modelo |
+| 11 | 24 de mayo al 4 de junio | Vocabulario en la búsqueda: el artículo correcto aunque la pregunta use palabras de la calle |
 
 ### Sprint 1: cierre de la fase 0 y descarga
 * Chequeo de salud de Ollama en readiness
@@ -168,3 +170,10 @@ Sprints de 2 semanas, de lunes a viernes de la semana siguiente. Las fechas son 
 **Terminado cuando:** las preguntas de vocabulario dejan de terminar en "no encontré" sin que pase ninguna pregunta sin respuesta, o queda medido por qué el umbral no cambia.
 
 **Cierre (2026-12-30):** el umbral no cambió, y queda medido por qué: se cumple el criterio por su segunda mitad. Antes de medir, el set sumó 9 preguntas sin respuesta con palabras del glosario y un segundo grupo de 15 preguntas de vocabulario, verificadas contra la norma y apartadas para validar (#83). Se compararon cuatro opciones (ADR-0021). Calcular el parecido también con los términos del glosario hace pasar 4 de las preguntas sin respuesta nuevas: sin ellas, esa opción habría parecido segura. Un corte más bajo o una señal de la búsqueda por palabras no hacen pasar ninguna, pero solo rescatan vo-003, que no tiene la respuesta entre sus 5 fragmentos, y en el segundo grupo no rescatan ninguna. Por eso los dos issues que dependían de cambiar el umbral se cerraron como no planeados. Queda abierto: el problema está en la búsqueda, no en el umbral. De las 17 preguntas de vocabulario debajo del umbral en los dos grupos, solo 4 usan palabras del glosario, y 8 no tienen la respuesta entre los 5 primeros fragmentos.
+
+### Sprint 11: vocabulario en la búsqueda
+* ADR de la búsqueda con vocabulario de la calle, elegido midiendo
+* Búsqueda con vocabulario de la calle
+* Evaluación, modelo de amenazas y README con la búsqueda nueva
+
+**Terminado cuando:** la búsqueda trae el artículo correcto en más preguntas de vocabulario sin que pase ninguna pregunta sin respuesta ni empeoren las directas y parafraseadas, o queda medido por qué no.
