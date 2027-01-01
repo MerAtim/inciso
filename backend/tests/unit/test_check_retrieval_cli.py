@@ -130,6 +130,50 @@ async def test_run_passes_if_the_unanswerable_question_stays_below(
     assert "p-001 (0.500)" in caplog.text
 
 
+async def test_a_known_passing_question_is_reported_without_failing(
+    settings: Settings, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    known = UNANSWERABLE.replace("s-001", "sr-023")
+    FakeIndex.similarity = 0.6
+
+    code = await check_retrieval.run(args(tmp_path, questions_text=QUESTIONS + known), settings)
+
+    assert code == 0
+    assert "pendientes del #97: sr-023 (0.600)" in caplog.text
+
+
+async def test_run_fails_if_a_known_passing_question_no_longer_passes(
+    settings: Settings, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    known = UNANSWERABLE.replace("s-001", "sr-023")
+    FakeIndex.similarity = 0.5
+
+    code = await check_retrieval.run(args(tmp_path, questions_text=QUESTIONS + known), settings)
+
+    assert code == 1
+    assert "sr-023 ya no pasa el umbral" in caplog.text
+
+
+@pytest.mark.parametrize(("similarity", "side"), [(0.6, "pasan"), (0.5, "debajo")])
+async def test_held_out_questions_are_reported_only_as_a_group(
+    settings: Settings,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+    similarity: float,
+    side: str,
+) -> None:
+    """Mostrar cada una permitiría elegir una opción mirando el grupo de validación (#96)."""
+    held_out = UNANSWERABLE.replace("sin_respuesta", "sin_respuesta_validacion")
+    FakeIndex.similarity = similarity
+    caplog.set_level(logging.INFO, logger="inciso.check_retrieval")
+
+    code = await check_retrieval.run(args(tmp_path, questions_text=QUESTIONS + held_out), settings)
+
+    assert code == 0
+    assert f"sin_respuesta_validacion: {side} 1" in caplog.text
+    assert "s-001" not in caplog.text
+
+
 async def test_run_reports_a_broken_fixture(
     settings: Settings, tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:

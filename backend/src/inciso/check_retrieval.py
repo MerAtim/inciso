@@ -13,6 +13,7 @@ import argparse
 import asyncio
 import logging
 import sys
+from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -50,6 +51,11 @@ K = 5
 # Medido en el ADR-0009: 86% y 0,75. El margen es de unas dos preguntas, para que un cambio
 # que empeora una sola no corte, pero uno que rompe la búsqueda sí.
 MINIMUM = Minimum(hit_at_k=0.80, mrr=0.70)
+# Sin respuesta que pasan el umbral de hoy (0,599 a 0,780, medido en el #96): se parecen a la
+# norma más que muchas preguntas con respuesta, así que subir el corte no alcanza. Las resuelve
+# la decisión del #97. Cualquier otra que pase corta la CI, y una de estas que deje de pasar
+# también, para que la lista no quede vieja.
+KNOWN_PASSING = frozenset({"sr-023", "sr-025", "sr-026", "sr-028", "sr-029"})
 
 
 async def run(args: argparse.Namespace, settings: Settings) -> int:
@@ -88,12 +94,22 @@ async def threshold_problems(
     """Las preguntas sin respuesta en el corpus (sin disposiciones esperadas) que pasarían el
     umbral: con ellas, el modelo redactaría con normas que no responden. Las que tienen
     respuesta y quedan debajo se informan, pero no fallan: "no encontré" de más es el error
-    preferible (ADR-0005)."""
+    preferible (ADR-0005). Las apartadas para validar se informan solo en conjunto y no
+    fallan: son la medida de la decisión pendiente (#97), no una regla ya cumplida."""
     problems: list[str] = []
     below: list[str] = []
+    known: list[str] = []
+    held_out: Counter[str] = Counter()
     for question in questions:
         similarity = max_similarity(await search.execute(question.text, MAX_FRAGMENTS))
-        if not question.expected and similarity >= threshold:
+        if question.kind.held_out:
+            held_out[f"{question.kind}: {'pasan' if similarity >= threshold else 'debajo'}"] += 1
+        elif question.id in KNOWN_PASSING:
+            if similarity >= threshold:
+                known.append(f"{question.id} ({similarity:.3f})")
+            else:
+                problems.append(f"{question.id} ya no pasa el umbral: sacala de KNOWN_PASSING")
+        elif not question.expected and similarity >= threshold:
             problems.append(
                 f"{question.id} no tiene respuesta y pasa el umbral de no encontré: "
                 f"parecido {similarity:.3f}, umbral {threshold}"
@@ -102,6 +118,11 @@ async def threshold_problems(
             below.append(f"{question.id} ({similarity:.3f})")
     if below:
         logger.info("Con respuesta, debajo del umbral de %s: %s", threshold, ", ".join(below))
+    if known:
+        logger.warning("Sin respuesta que pasan, pendientes del #97: %s", ", ".join(known))
+    if held_out:
+        counts = ", ".join(f"{group} {count}" for group, count in sorted(held_out.items()))
+        logger.info("Apartadas para validar, con el umbral de %s: %s", threshold, counts)
     return problems
 
 

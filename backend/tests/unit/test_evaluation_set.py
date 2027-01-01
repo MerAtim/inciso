@@ -1,5 +1,7 @@
 """El set de evaluación es un archivo de datos: estos tests evitan que se rompa sin aviso."""
 
+from collections import Counter
+
 from inciso.evaluation.domain.question import QuestionKind
 from inciso.evaluation.infrastructure.question_file import load_questions
 from inciso.normativa.infrastructure.corpus_manifest import load_manifest
@@ -51,3 +53,12 @@ def test_the_set_has_unanswerable_questions_with_glossary_words() -> None:
     ]
 
     assert len(unanswerable) >= 11
+
+
+def test_the_set_has_held_out_groups_to_validate_the_answer_decision() -> None:
+    # La decisión de si hay respuesta se valida con preguntas que nadie miró (#96).
+    kinds = Counter(q.kind for q in load_questions(EVALUATION_SET))
+
+    assert kinds[QuestionKind.VALIDATION_UNANSWERABLE] >= 6
+    assert kinds[QuestionKind.VALIDATION_TRAP] >= 2
+    assert kinds[QuestionKind.VALIDATION_VOCABULARY] >= 12
