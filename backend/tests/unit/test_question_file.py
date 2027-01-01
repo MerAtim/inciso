@@ -60,6 +60,7 @@ def test_reads_questions_with_their_expected_provisions() -> None:
         (_entry(expected='[{ norm = "RG 1415/2003", provision = 1 }]'), "norm, provision"),
         (_entry(expected="[]"), "lleva al menos una disposición"),
         (_entry(kind='"sin_respuesta"'), "no lleva disposiciones esperadas"),
+        (_entry(kind='"sin_respuesta_validacion"'), "no lleva disposiciones esperadas"),
         (_entry() + "\n" + _entry(), "repite ids: fe-001"),
     ],
     ids=[
@@ -72,6 +73,7 @@ def test_reads_questions_with_their_expected_provisions() -> None:
         "provision-no-texto",
         "sin-esperadas",
         "sin-respuesta-con-esperadas",
+        "validacion-sin-respuesta-con-esperadas",
         "id-repetido",
     ],
 )
